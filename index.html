@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>都市計畫基礎資料查詢</title>
+<meta name="claude:search" content="都市計畫基礎資料查詢工具，涵蓋全臺 22 縣市，另有案件分類：依基地條件判斷主案程序與環評、水保、出流管制等連動審議，都更、危老案件並列出六都容積獎勵、劃定更新單元、容積移轉與範本書表。選擇縣市、行政區，從下拉清單選地段、輸入一筆或多筆地號，即可查看使用分區、建蔽率與容積率、土管規範、國土功能分區草案、涉及的歷次都市計畫案與環境敏感地區應查項目，手機也能用。白底簡潔的單頁查詢介面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#101317);--card:light-dark(#ffffff,#171b21);--ink:light-dark(#1b2430,#ece7df);--mute:light-dark(#6b6760,#a19b91);--line:light-dark(#e3ded3,#2a2f37);--soft:light-dark(#f1eee7,#1e232a);--acc:light-dark(#1f3f66,#9dbbe3);--gold:light-dark(#86683a,#cdae78);--ok:light-dark(#3b7a57,#84c29c);--warn:light-dark(#9b6418,#e0b26a);--bad:light-dark(#a23b36,#e8918b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:0 16px 48px}
+h1{font-size:25px;margin:26px 0 2px;line-height:1.25;letter-spacing:.02em}h1::before{content:"URBAN PLANNING DATA";display:block;font-size:11px;letter-spacing:.24em;color:var(--gold);font-weight:700;margin-bottom:6px}
+h2{font-size:18px;margin:0 0 8px}
+h3{font-size:16px;margin:12px 0 4px}
+a{color:var(--acc)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.small{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;padding:2px 10px;border-radius:8px;font-size:14px;font-weight:500;margin:2px 4px 2px 0;background:var(--soft)}
+.sec{border-top:1px solid var(--line);padding:16px 0}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--soft);margin:14px 0 2px}
+.seg button{border:0;background:none;padding:8px 18px;border-radius:999px;min-height:40px;font-weight:500;color:var(--mute);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--card);color:var(--acc);font-weight:700;box-shadow:0 1px 4px light-dark(rgba(27,36,48,.12),rgba(0,0,0,.4))}
+.intent{border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--card);margin:8px 0 12px}
+.intent>summary{list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:12px 0;color:var(--ink);margin:0}
+.intent>summary::-webkit-details-marker{display:none}
+.intent>summary::before{content:"＋";color:var(--gold);font-weight:700}.intent[open]>summary::before{content:"－"}
+.intent[open]{padding-bottom:12px}
+.intent h4{margin:14px 0 2px;font-size:14px;color:var(--ink)}
+.rsec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 12px;margin:18px 0;box-shadow:0 1px 3px light-dark(rgba(27,36,48,.05),rgba(0,0,0,.25))}
+.rh{display:flex;align-items:baseline;gap:12px;font-size:19px;margin:0 0 4px;padding-bottom:12px;border-bottom:1px solid var(--line);letter-spacing:.03em}
+.rh .no{color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.rsec .sec{border-top:1px solid var(--line);padding:14px 0 8px}.rsec>.sec:first-of-type,.rsec .rh+.sec{border-top:0}
+.rsec .sec h2{font-size:16px;color:var(--ink)}
+.rsec .catcard{background:var(--bg)}
+.intentbox{background:var(--soft);border-left:3px solid var(--gold);border-radius:8px;padding:10px 12px;margin:12px 0}
+.lotd{border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:14px 0;background:var(--bg)}
+.lotdh{display:flex;justify-content:space-between;align-items:center;padding-top:8px}
+.kpis div{background:var(--soft)}
+.sum tr.row td:first-child{color:var(--acc);font-weight:500}
+.subh{font-size:15px;margin:18px 0 6px;padding-left:10px;border-left:3px solid var(--acc)}
+.catd>summary{list-style:none;margin:0;min-height:0;color:var(--ink)}.catd>summary::-webkit-details-marker{display:none}.catd>summary h3{display:flex;align-items:center;gap:6px}.catd>summary h3::after{content:'＋';margin-left:auto;color:var(--gold)}.catd[open]>summary h3::after{content:'－'}
+.search select:disabled,.search textarea:disabled{opacity:.45}
+.lt td:nth-child(4),.lt th,.lt tfoot td{white-space:nowrap}
+tr.row:focus{outline:2px solid var(--acc);outline-offset:-2px}
+.fc-sum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-end;justify-content:space-between;background:var(--soft);border-radius:12px;padding:12px 14px;margin:8px 0 12px}
+.fc-sum b{font-size:22px;color:var(--acc);letter-spacing:.02em}
+.gantt{margin:0 0 14px}
+.gr{display:grid;grid-template-columns:7.5em 1fr 6.5em;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.gl{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gd{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gt{position:relative;height:12px;background:var(--soft);border-radius:6px}.gt i{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:6px;opacity:.85}
+.gr:nth-child(even) .gt i{background:var(--gold)}
+.fc{display:flex;flex-direction:column;align-items:stretch}
+.fc-ph{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+.fc-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.fc-h b{font-size:15px}
+.fc-no{width:24px;height:24px;border-radius:50%;background:var(--acc);color:light-dark(#fff,#101317);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.fc-d{margin-left:auto;font-size:13px;color:var(--gold);font-weight:700;white-space:nowrap}
+.fc-ar{width:2px;height:18px;background:var(--line);margin:0 auto;position:relative}.fc-ar::after{content:"";position:absolute;left:-5px;bottom:-2px;border:6px solid transparent;border-top-color:var(--mute);border-bottom:0}
+.fc-box{border-radius:10px;padding:8px 10px;margin:6px 0;border:1px solid var(--line);background:var(--bg)}
+.fc-box.main{border-color:var(--acc);border-left:4px solid var(--acc)}.fc-box.bm{border-left:4px solid var(--mute)}.fc-box.ev{border-left:4px solid var(--line)}
+.fc-bt{display:flex;gap:8px;justify-content:space-between;font-size:14px;font-weight:600}.fc-bt em,.fc-par em{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap;font-weight:400}
+.fc-st{font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.6}.fc-st b{color:var(--gold);margin:0 4px}
+.fc-pl{font-size:12px;color:var(--warn);margin:8px 0 2px;letter-spacing:.05em}
+.fc-par{display:flex;justify-content:space-between;gap:8px;font-size:13px;border:1px dashed var(--warn);border-radius:8px;padding:6px 9px;margin:4px 0;background:light-dark(#fbf6ec,#26211a)}
+.fc-par.maybe{opacity:.8;border-style:dotted}
+
+.fsvg{width:100%;max-width:560px;display:block;margin:6px auto 10px;height:auto;font-family:inherit}
+.fsvg .fl{stroke:var(--mute);stroke-width:1.4;fill:none}
+.fsvg .dsh{stroke:var(--warn);stroke-dasharray:4 3}
+.fsvg .lp{stroke:var(--bad);stroke-opacity:.65}
+.fsvg .fp{fill:var(--acc)}
+.fsvg .fhd{fill:var(--card);stroke:var(--gold);stroke-opacity:.5}
+.fsvg .fn{fill:var(--card);stroke:var(--mute);stroke-width:1.1}
+.fsvg .fn.main{fill:light-dark(#eaf0f7,#1c2737);stroke:var(--acc);stroke-width:1.6}
+.fsvg .fn.ph{fill:var(--soft)}
+.fsvg .fn.par{fill:light-dark(#fbf6ec,#26211a);stroke:var(--warn);stroke-dasharray:4 3}
+.fsvg .fn.no{fill:light-dark(#fbefed,#2e1b1a);stroke:var(--bad);stroke-opacity:.55}
+.fsvg .fd{fill:light-dark(#f7f2e8,#2a2419);stroke:var(--gold);stroke-width:1.4}
+.fcd>summary{font-size:14px;color:var(--acc);cursor:pointer;margin:8px 0}
+.fsvg .fbg{fill:var(--soft);opacity:.6}.fsvg .fsep{stroke:var(--line);stroke-width:1}.fsvg .frail{stroke:var(--gold);stroke-width:1.5;opacity:.7}.fsvg .fdot{fill:var(--gold)}
+.qact{display:grid;grid-template-columns:1fr auto;gap:8px}
+.qclr{min-height:50px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.qnext{width:100%;margin:4px 0 24px}
+.grp .opt .sub{display:block;font-weight:400;margin-top:2px}.grp .opt[aria-pressed=true] .sub{color:inherit;opacity:.85}
+.qcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card)}.qcard h5{margin:0 0 6px;font-size:14px;color:var(--acc)}
+.qrow{margin:6px 0}.qrow>span{display:block;font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.qchip{display:inline-block;margin:0 6px 6px 0;padding:6px 12px;min-height:36px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-size:13.5px;cursor:pointer}.qchip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#101317)}.qchip:disabled{opacity:.45;cursor:not-allowed}
+@media (min-width:1100px){
+main{max-width:1480px;padding:0 32px 48px}
+#tabq{display:grid;grid-template-columns:440px minmax(0,1fr);gap:32px;align-items:start}
+#qside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:6px;scrollbar-width:thin}
+#qmain{min-width:0}
+#res:empty{display:flex;align-items:center;justify-content:center;min-height:60vh;border:1px dashed var(--line);border-radius:18px;margin-top:18px;color:var(--mute)}
+#res:empty::before{content:"查詢結果會顯示在這裡"}
+#res .rsec:first-child{margin-top:18px}
+.fsvg{max-width:680px}
+}
+@media (min-width:1500px){#tabq{grid-template-columns:480px minmax(0,1fr)}}
+</style>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div id="gate" hidden style="position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px">
+<div style="width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px;box-shadow:0 6px 24px light-dark(rgba(27,36,48,.08),rgba(0,0,0,.4))">
+<h1 style="margin:6px 0 4px;font-size:22px">都市計畫基礎資料查詢</h1>
+<p style="margin:0 0 16px;color:var(--mute);font-size:14px">請輸入驗證碼才能使用。</p>
+<input id="gcode" type="password" inputmode="text" autocomplete="current-password" placeholder="驗證碼" style="width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:16px;background:var(--bg);color:var(--ink)">
+<label style="display:flex;gap:8px;align-items:center;margin:10px 0 14px;font-size:14px;color:var(--mute)"><input type="checkbox" id="gkeep" checked style="width:18px;height:18px">這台裝置記住，下次免輸入</label>
+<button id="gbtn" type="button" class="go">進入</button>
+<p id="gmsg" style="color:var(--bad);font-size:14px;margin:10px 0 0;min-height:1.4em"></p>
+</div></div>
+
+<main>
+
+<style>
+.search{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;margin:14px 0 8px}
+.search label{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.search select,.search input,.search textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}.search select:focus,.search input:focus,.search textarea:focus{border-color:var(--acc);outline:0;box-shadow:0 0 0 3px light-dark(rgba(31,63,102,.12),rgba(157,187,227,.2))}
+.search textarea{min-height:46px;resize:vertical}
+.search .full{grid-column:1/-1}
+.go{min-height:50px;border:0;border-radius:12px;background:var(--acc);color:light-dark(#fff,#101317);font-weight:700;letter-spacing:.1em;cursor:pointer;width:100%;box-shadow:0 2px 8px light-dark(rgba(31,63,102,.18),rgba(0,0,0,.3))}
+.recent{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.recent button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:4px 12px;min-height:36px;font-size:14px;cursor:pointer}
+#msg{margin:8px 0;color:var(--bad)}
+</style>
+<h1>都市計畫基礎資料查詢</h1>
+<style>
+.tabs{display:flex;gap:6px;margin:10px 0 4px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:10px 14px;min-height:44px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.urul{margin:0;padding-left:1.2em}.urul li{margin:0 0 6px}
+.urflow{margin:0;padding-left:1.4em}.urflow li{margin:0 0 8px}
+#urbody .sum td,#tabcase .sum td{vertical-align:top;font-size:14px}
+.cpick{display:flex;flex-wrap:wrap;gap:6px}
+.cpick button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;text-align:left;display:flex;flex-direction:column;font-size:15px}
+.cpick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cpick button[aria-pressed=true] .small{color:inherit}
+.cpick button:disabled{opacity:.45;cursor:not-allowed}
+.chk{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;min-height:40px;font-size:14px;cursor:pointer;user-select:none;background:var(--bg)}
+.search .chk input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0;border:0}
+.chk::before{content:"＋";color:var(--mute);font-size:13px}
+.chk:has(input:checked){background:var(--acc);color:light-dark(#fff,#101317);border-color:var(--acc)}
+.chk:has(input:checked)::before{content:"✓";color:inherit}
+.chk:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.trg li{margin-bottom:10px}
+.catgrid{display:grid;gap:12px}
+.catcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px;background:var(--card)}
+.catcard h3{margin:0;font-size:16px}
+.catcard .scope{font-size:12px;color:var(--mute);margin-top:2px}
+.grps{margin-top:10px}.grps>:not(.gcol){margin:0 0 8px}.grps>:not(.gcol):last-child{margin-bottom:0}.grps.two{display:flex;gap:8px;align-items:flex-start}.gcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}.gcol>*{margin:0!important}
+.grp{background:var(--soft);border-radius:10px;padding:8px 10px}
+.grp h4{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:500}
+.grp .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;margin:0 0 6px;min-height:40px;font-size:14px;cursor:pointer}
+.grp .opt:last-child{margin-bottom:0}@media(min-width:600px){.grp .opt{min-height:34px;padding:6px 10px;margin-bottom:5px}}
+.grp .opt[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#101317);border-color:var(--acc)}
+.grp .opt[aria-pressed=true]::before{content:"✓ "}.grp .opt[data-rec]::after{content:"建議";float:right;font-size:12px;padding:1px 8px;border-radius:99px;background:light-dark(#e4eaf2,#1e2838);color:var(--acc);margin-left:6px}.grp .opt[data-rec]{border-color:var(--acc)}
+.grp .opt:disabled{opacity:.4;cursor:not-allowed}
+.catoff{border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;color:var(--mute);font-size:14px}
+.phase{margin:6px 0 0;padding-left:1.4em}.phase>li{margin:0 0 10px}.phase ul{margin:4px 0 0;padding-left:1em;list-style:none}.phase ul li{margin:0 0 4px;font-size:14px}
+
+.ccard{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:6px 0}.ccard summary{color:var(--ink)}
+
+</style>
+<div id="tabq"><aside id="qside">
+<p class="small" id="ver">資料載入中…</p>
+<form id="f" class="search" autocomplete="off">
+<div><label for="city">縣市</label><select id="city"></select></div>
+<div><label for="dist">行政區</label><select id="dist"></select></div>
+<div class="full" id="qplanbox"><label for="qplan">都市計畫區（選填，做通盤檢討時選；選了不需填地號）</label><select id="qplan"><option value="">不指定</option></select></div>
+<div class="full"><label for="sec">地段</label><select id="sec"></select></div>
+<div class="full"><label for="lots">地號（可多筆，用空白、逗號或換行分隔）</label><textarea id="lots" rows="1" placeholder="203 203-1 205"></textarea></div>
+</form>
+<details class="intent" id="intent"><summary><b>開發構想</b><span class="small">選填｜先選案件類型，再回答該類型的問題；做通盤檢討請在上方選都市計畫區</span></summary>
+<div id="ihint" class="search" style="margin:0"><div class="full"><label for="qzt">希望變更為（選填）<span class="small" style="display:block;font-weight:400">不確定選哪種類型時先填，會標出建議程序</span></label><input id="qzt" list="zlist" placeholder="例：機關用地"></div></div>
+<h4>案件類型</h4><div id="qpick"></div>
+<h4 id="iqh">案件條件</h4><div id="iq1"></div><p class="small" id="iqn" style="margin:2px 0 0">先選案件類型，這裡會出現該類型需要回答的問題。</p>
+<div id="ilot" class="search" style="margin:0">
+<div data-f="area" hidden><label for="ia"><span>面積（㎡）</span></label><input id="ia" inputmode="decimal" placeholder="預設地號面積"></div>
+<div data-f="use" hidden><label for="iu"><span>主要用途</span></label><select id="iu"></select></div>
+<div data-f="fl" hidden><label for="if"><span>地上樓層</span></label><input id="if" inputmode="numeric" placeholder="例：15"></div>
+<div data-f="h" hidden><label for="ih"><span>建築高度（m）</span></label><input id="ih" inputmode="decimal" placeholder="預設樓層×3.3"></div>
+<div data-f="fa" class="full" hidden><label for="ifa"><span>預估總樓地板面積（㎡）</span></label><input id="ifa" inputmode="decimal" placeholder="預設基準容積"></div>
+<div data-f="mu" class="full" hidden><label for="imu"><span>擬申請的使用項目</span></label><input id="imu" placeholder="例：地下停車場、立體商場"></div>
+</div>
+<div id="iplan" class="search" style="margin:0" hidden>
+<p class="full small" style="margin:10px 0 0;color:var(--acc)">計畫條件（選了通盤檢討、主細拆離等計畫類程序時使用）</p>
+<div><label for="pa_a">計畫面積（公頃）</label><input id="pa_a" inputmode="decimal" placeholder="空白依登記面積"></div>
+<div><label for="pa_p">計畫人口（人）</label><input id="pa_p" inputmode="numeric" placeholder="例：120000"></div>
+<div class="full"><label for="pa_g">擬定機關</label><select id="pa_g"><option value="">依計畫類型推定</option><option>內政部</option><option>直轄市政府</option><option>縣（市）政府</option><option>鄉（鎮、市）公所</option></select></div>
+<div class="full"><label>計畫內容</label><div class="recent"><label class="chk"><input type="checkbox" id="pa_x">擴大計畫範圍</label><label class="chk"><input type="checkbox" id="pa_f">農業區、保護區變更為可建築用地</label><label class="chk"><input type="checkbox" id="pa_d">劃設整體開發區</label></div></div>
+<div><label for="pa_xa">擴大面積（公頃）</label><input id="pa_xa" inputmode="decimal" placeholder="勾選擴大時填"></div>
+<div><label for="pa_fa">農保變更面積（公頃）</label><input id="pa_fa" inputmode="decimal" placeholder="單一區塊最大面積"></div>
+<div><label for="pa_dm">整體開發方式</label><select id="pa_dm"><option value="">—</option><option>區段徵收</option><option>市地重劃</option><option>其他（捐贈、回饋）</option></select></div>
+<div><label for="pa_da">整體開發面積（公頃）</label><input id="pa_da" inputmode="decimal" placeholder="單一開發區面積"></div>
+</div>
+<datalist id="zlist"></datalist>
+</details>
+<div class="qact"><button class="go" id="qgo" type="button">查詢</button><button type="button" id="qclr" class="qclr">清除</button></div>
+<div class="recent" id="recent"></div>
+<p id="msg"></p>
+</aside><section id="qmain">
+
+<style>
+.sum{width:100%;border-collapse:collapse;font-size:15px}
+.sum th,.sum td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.sum th{font-size:13px;color:var(--mute);font-weight:500}
+.sum tr.row{cursor:pointer}.sum tr.row:hover td{background:var(--soft)}
+.sum td.num{text-align:right;white-space:nowrap}
+</style>
+
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.kpis div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.kpis b{display:block;font-size:18px}
+.kpis span{font-size:12px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.tl{border-left:2px solid var(--line);padding-left:12px;margin:6px 0}
+.tl li{list-style:none;margin:0 0 10px;position:relative}
+.tl li::before{content:"";position:absolute;left:-18px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
+.tl li.sure::before{border-color:var(--bad);background:var(--bad)}
+.tl li.area::before{border-color:var(--acc)}
+.tl li.maybe::before{border-color:var(--warn)}
+.tl .d{font-weight:700;margin-right:6px}
+.tag{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-left:4px;white-space:nowrap}
+.es{width:100%;border-collapse:collapse;font-size:14px}
+.es td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.es td:first-child{width:5.5em;white-space:nowrap}
+.y{color:var(--bad);font-weight:700}.n{color:var(--ok);font-weight:700}.u{color:var(--warn);font-weight:700}
+details summary{cursor:pointer;color:var(--acc);margin:6px 0;min-height:32px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.actions a,.actions button{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);text-decoration:none;color:var(--ink);cursor:pointer;font-size:15px}
+.actions .pri{background:var(--ink);color:var(--bg)}
+.back{border:0;background:none;color:var(--acc);padding:8px 0;cursor:pointer;min-height:40px}
+</style>
+<div id="res"></div>
+</section></div>
+
+<footer class="small" style="border-top:1px solid var(--line);margin-top:24px;padding-top:12px">
+資料來源：臺北市——臺北市政府都市發展局使用分區圖（115.04.09）、內政部國土測繪中心地籍圖（115.01.13）、臺北市土地使用分區管制自治條例（114.07.09）、環境敏感地區單一窗口應免查範圍（115.12 擷取）、公司環境敏感地區圖資（115.03）、各行政區通盤檢討計畫書歷年計畫案綜理表。新北市——內政部國土管理署都市計畫使用分區圖（114.12.17）、內政部國土測繪中心地籍圖（115.01.13，含非都市使用分區與編定）、非都市土地使用管制規則（113.03.29）、環境敏感地區單一窗口應免查範圍（115.12 擷取）、公司環境敏感地區圖資（115.03）。桃園市、基隆市、宜蘭縣、臺東縣、新竹市、新竹縣——同新北市資料來源（國土管理署都市計畫使用分區圖、國土測繪中心地籍圖、非都市土地使用管制規則、單一窗口應免查、公司環敏圖資）。本頁為初步查詢，實際以都市計畫書圖、分區證明及主管機關查復為準。
+<p style="margin:6px 0 0"><a href="#" onclick="gateLock();return false">登出（清除此裝置的驗證）</a></p></footer>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:d,minimumFractionDigits:0});
+const half=s=>s.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xfee0)).replace(/　/g,' ');
+const OWN=['私有','公有','公私共有','—'];
+const CITY={tp:{name:'臺北市',base:'data/'},
+ nt:{name:'新北市',base:'data/nt/',rule:'都市計畫法新北市施行細則',fz:'新北市國土計畫已於 110.04.30 公告實施；國土功能分區圖草案經市國審會審議通過後，報內政部國審會審議中，應依中央指定日期於 120.04.30 前公告。以公告圖面為準。',links:[['新北市城鄉資訊查詢平台','https://gov.tw/uzp'],['新北市法規查詢系統','https://web.law.ntpc.gov.tw/']]},
+ kl:{name:'基隆市',base:'data/kl/',rule:'都市計畫法臺灣省施行細則',fz:'基隆市國土計畫已於 110.04.30 公告實施；國土功能分區圖草案已經內政部國審會審議確認，待修正後報部核定再公告，應於 120.04.30 前公告。以公告圖面為準。',links:[['全國土地使用分區資料查詢系統','https://luz.tcd.gov.tw/']]},
+ tt:{name:'臺東縣',base:'data/tt/',rule:'都市計畫法臺灣省施行細則',fz:'臺東縣國土計畫已於 110.04.30 公告實施；國土功能分區圖草案經內政部國審會第 36、38 次等會議審議，待修正後報部核定再公告，應於 120.04.30 前公告。以公告圖面為準。',links:[['全國土地使用分區資料查詢系統','https://luz.tcd.gov.tw/']],
+  agri:a=>/臺東鐵路新站|鹿野/.test(a)?['農業發展地區第五類','部國審會決議臺東鐵路新站、鹿野都市計畫農業區維持劃設為農五。']:/台東市都市計畫|臺東市都市計畫/.test(a)?['城鄉發展地區第一類','部國審會原則同意臺東市都市計畫農業區調整劃設為城一。']:null},
+ hc:{name:'新竹市',base:'data/hc/',rule:'都市計畫法臺灣省施行細則',fz:'新竹市國土計畫已於 110.04.30 公告實施；國土功能分區圖草案已提內政部國審會（113.09 第 31 次會議）審議，待修正後報部核定再公告，應於 120.04.30 前公告。以公告圖面為準。',links:[['全國土地使用分區資料查詢系統','https://luz.tcd.gov.tw/']]},
+ hz:{name:'新竹縣',base:'data/hz/',rule:'都市計畫法臺灣省施行細則',fz:'新竹縣國土計畫已於 110.04.30 公告實施；國土功能分區圖草案經內政部國審會（113.12 第 34 次會議）審議，待修正後報部核定再公告，應於 120.04.30 前公告。以公告圖面為準。',links:[['全國土地使用分區資料查詢系統','https://luz.tcd.gov.tw/']]},
+ il:{name:'宜蘭縣',base:'data/il/',rule:'都市計畫法臺灣省施行細則',fz:'宜蘭縣國土計畫已於 110.04.30 公告實施；國土功能分區圖草案已經內政部國審會審議，待修正後報部核定再公告，應於 120.04.30 前公告。以公告圖面為準。',links:[['全國土地使用分區資料查詢系統','https://luz.tcd.gov.tw/']]},
+ ty:{name:'桃園市',base:'data/ty/',rule:'都市計畫法桃園市施行細則',fz:'桃園市國土計畫已於 110.04.30 公告實施；國土功能分區圖草案 114.08.11 經內政部國審會專案小組審議通過，115.07 提部國審會大會審議，應於 120.04.30 前公告。以公告圖面為準。',links:[['桃園市都市計畫地理資訊服務網','https://urplanning.tycg.gov.tw']]}};
+const G=(name,base,rule)=>({name,base,rule:rule||'都市計畫法臺灣省施行細則',fz:name+'國土計畫已於 110.04.30 公告實施；國土功能分區圖草案依內政部國審會審議進度辦理，應於 120.04.30 前公告。以公告圖面為準。',links:[['全國土地使用分區資料查詢系統','https://luz.tcd.gov.tw/']]});
+Object.assign(CITY,{tc:G('臺中市','data/tc/','都市計畫法臺中市施行細則'),tn:G('臺南市','data/tn/','都市計畫法臺南市施行細則'),ks:G('高雄市','data/ks/','都市計畫法高雄市施行細則'),
+ ml:G('苗栗縣','data/ml/'),ch:G('彰化縣','data/ch/'),no:G('南投縣','data/no/'),yl:G('雲林縣','data/yl/'),cy:G('嘉義市','data/cy/'),cq:G('嘉義縣','data/cq/'),pt:G('屏東縣','data/pt/'),hl:G('花蓮縣','data/hl/'),
+ ph:G('澎湖縣','data/ph/'),km:G('金門縣','data/km/','都市計畫法及其施行細則'),mz:G('連江縣','data/mz/','都市計畫法及其施行細則')});
+const LIVE=['tp','nt','kl','ty','hc','hz','ml','tc','ch','no','yl','cy','cq','tn','ks','pt','il','hl','tt','ph','km','mz'];
+const ORDER=['tp','nt','kl','ty','hc','hz','ml','tc','ch','no','yl','cy','cq','tn','ks','pt','il','hl','tt','ph','km','mz'].filter(k=>LIVE.includes(k));
+$('#city').innerHTML=ORDER.filter(k=>CITY[k]).map(k=>`<option value="${k}">${CITY[k].name}</option>`).join('');
+const MM={},cache={},ccache={};for(const k in CITY){cache[k]={};ccache[k]={}}
+let C='tp',M=null;
+
+// 土管規範（臺北市土地使用分區管制自治條例 114.07.09）
+const R=[
+[/第一種住宅區/,30,60,null,'§6、§10','允許：獨立雙併住宅、社區遊憩、社區通訊、社區安全、社教設施、農園藝。附條件：多戶住宅、托育、教育、社福、公用事業、公務機關、文康、日常用品零售。'],
+[/第二之一種住宅區/,35,160,40,'§7、§10','面寬 16 公尺以下臨路基地仍依第二種住宅區 120%。使用同第二種住宅區。'],
+[/第二之二種住宅區/,35,225,40,'§7、§10','面寬 16 公尺以下臨路基地仍依第二種住宅區 120%。使用同第二種住宅區。'],
+[/第二種住宅區|^住宅區$/,35,120,40,'§7、§10','允許：獨立雙併與多戶住宅、托育、教育、社區遊憩、社區通訊、社區安全、社教、農園藝。附條件：醫療保健、社福、零售市場、飲食、日常服務、事務所、宗教建築等。'],
+[/第三之一種住宅區/,45,300,50,'§8、§10','面寬 16 公尺以下臨路基地仍依第三種住宅區 225%。使用同第三種住宅區。'],
+[/第三之二種住宅區/,45,400,50,'§8、§10','面寬 16 公尺以下臨路基地仍依第三種住宅區 225%。使用同第三種住宅區。'],
+[/第三種住宅區/,45,225,50,'§8、§10','允許：各式住宅、寄宿住宅、托育、教育、醫療保健、社福、社區設施、社教、農園藝。附條件：零售、飲食、一般服務、事務所、金融、旅館、公害最輕微工業等。'],
+[/第四之一種住宅區/,50,400,60,'§9、§10','面寬 16 公尺以下臨路基地仍依第四種住宅區 300%。使用同第四種住宅區。'],
+[/第四種住宅區/,50,300,60,'§9、§10','允許：各式住宅、托育、教育、醫療保健、社福、公務機關、人民團體、社教、文康。附條件：零售、飲食、服務、事務所、金融、旅館、公害輕微工業等。'],
+[/第一種商業區/,55,360,60,'§21–§33（§25）','容積率不得超過面前最寬道路寬度 × 50%，未達 300% 以 300% 計。'],
+[/第二種商業區/,65,630,70,'§21–§33（§25）','容積率不得超過面前最寬道路寬度 × 50%，未達 300% 以 300% 計。'],
+[/第三種商業區/,65,560,70,'§21–§33（§25）','容積率不得超過面前最寬道路寬度 × 50%，未達 300% 以 300% 計。'],
+[/第四種商業區/,75,800,80,'§21–§33（§25）','容積率不得超過面前最寬道路寬度 × 50%，未達 300% 以 300% 計。'],
+[/第[二貳]種工業區/,45,200,50,'§34–§43（§37）',''],
+[/第[三參]種工業區/,55,300,60,'§34–§43（§37）',''],
+[/^行政區$/,35,400,40,'§44、§45','允許：托育、醫療保健、社福、社區通訊與安全、公務機關、人民團體、社教。'],
+[/^文教區$/,35,240,40,'§51、§52','允許：托育、教育、社區遊憩、醫療保健、社福、公務機關、社教、文康。'],
+[/^風景區$/,15,60,20,'§65、§66',''],
+[/^農業區$/,null,null,null,'§71–§72-1','建蔽率依建築物種類 10%–40%，高度多為 7–10.5 公尺；農舍等限 10%。允許：農藝及園藝業；附條件：農業設施、公用事業等。'],
+[/^保護區$/,null,null,null,'§75–§76','建蔽率依建築物種類 10%–40%；原有合法建築物重建 40%、10.5 公尺三層樓以下。允許：農藝及園藝業。'],
+[/河川區|保存區/,null,null,null,'§78-1 起','依第十章之一規定及各該計畫。'],
+[/用地$/,null,null,null,'§83 起（第十二章）','公共設施用地之建蔽率、容積率及多目標使用，依第十二章、各該計畫書及多目標使用辦法。']];
+function rule(z){if(!z)return null;if(/\(特\)|特定|專用區|開發區/.test(z))return {special:true};for(const r of R)if(r[0].test(z))return {bcr:r[1],far:r[2],relax:r[3],art:r[4],note:r[5]};return null}
+// 非都市土地使用管制規則 §9（113.03.29）
+const NU9={'甲種建築用地':[60,240],'乙種建築用地':[60,240],'丙種建築用地':[40,120],'丁種建築用地':[70,300],'窯業用地':[60,120],'交通用地':[40,120],'遊憩用地':[40,120],'殯葬用地':[40,120],'特定目的事業用地':[60,180]};
+const NU9X=[[/農牧用地/,'農業部','興建農舍依農業用地興建農舍辦法、實施區域計畫地區建築管理辦法——個別農舍之農舍用地不得超過該筆農業用地面積 10%，其餘 90% 須為完整農業生產區塊；集村農舍建蔽率 60%、容積率 240%（山坡地 40%、120%）。農業設施依「申請農業用地作農業設施容許使用審查辦法」各類設施規定。'],
+[/林業用地/,'農業部','供營林及林業設施使用，林業設施依農業設施容許使用審查辦法規定；不得申請興建農舍。'],
+[/養殖用地/,'農業部漁業署','供水產養殖及其設施使用，養殖設施依農業設施容許使用審查辦法規定；森林區養殖用地不得申請興建農舍。'],
+[/生態保護用地|國土保安用地/,'農業部','以保育、保安為主，不得申請興建農舍；設施依容許使用項目個案核准。'],
+[/鹽業用地|礦業用地|水利用地/,'經濟部','依目的事業主管機關規定個案核准；水利用地不得申請興建農舍。'],
+[/古蹟保存用地/,'文化部','依文化資產保存法及各該保存計畫管制。']];
+const num=v=>{const m=String(v||'').match(/^\s*(\d+(?:\.\d+)?)\s*%?\s*$/);return m&&+m[1]>0?+m[1]:null};
+
+const DISTS={tp:['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區'],
+ kl:['仁愛區','信義區','中正區','中山區','安樂區','暖暖區','七堵區'],
+ tt:['臺東市','成功鎮','關山鎮','卑南鄉','鹿野鄉','池上鄉','東河鄉','長濱鄉','太麻里鄉','大武鄉','綠島鄉','海端鄉','延平鄉','金峰鄉','達仁鄉','蘭嶼鄉'],
+ hc:['東區','北區','香山區'],
+ cy:['東區','西區'],
+ ph:['馬公市','湖西鄉','白沙鄉','西嶼鄉','望安鄉','七美鄉'],
+ km:['金城鎮','金湖鎮','金沙鎮','金寧鄉','烈嶼鄉','烏坵鄉'],
+ mz:['南竿鄉','北竿鄉','莒光鄉','東引鄉'],
+ hz:['竹北市','竹東鎮','新埔鎮','關西鎮','湖口鄉','新豐鄉','芎林鄉','橫山鄉','北埔鄉','寶山鄉','峨眉鄉','尖石鄉','五峰鄉'],
+ il:['宜蘭市','羅東鎮','蘇澳鎮','頭城鎮','礁溪鄉','壯圍鄉','員山鄉','冬山鄉','五結鄉','三星鄉','大同鄉','南澳鄉'],
+ ty:['桃園區','中壢區','平鎮區','八德區','楊梅區','蘆竹區','大溪區','龍潭區','龜山區','大園區','觀音區','新屋區','復興區'],
+ nt:['板橋區','三重區','中和區','永和區','新莊區','新店區','土城區','蘆洲區','汐止區','樹林區','鶯歌區','三峽區','淡水區','瑞芳區','五股區','泰山區','林口區','深坑區','石碇區','坪林區','三芝區','石門區','八里區','平溪區','雙溪區','貢寮區','金山區','萬里區','烏來區']};
+
+async function J(u){let r=await fetch(u.replace(/\.json$/,'.gz.txt'));if(r.ok){const t=(await r.text()).trim();if(!t.startsWith('{')&&!t.startsWith('[')){const bin=atob(t);let b=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)b[k]=bin.charCodeAt(k);b=await gateDec(b);const st=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}return JSON.parse(t)}r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+async function getMeta(c){if(!MM[c])MM[c]=await J(CITY[c].base+'meta.json');return MM[c]}
+async function setCity(c,keep){C=c;$('#city').value=c;$('#ver').textContent='資料載入中…';
+ try{M=await getMeta(c)}catch(e){$('#ver').textContent='資料載入失敗，請重新整理。';return}
+ $('#ver').textContent=CITY[c].name+'｜資料版本 '+M.built+'｜共 '+fmt(M.secs.reduce((a,s)=>a+s.n,0))+' 筆地號、'+M.secs.length+' 個地段';
+ const have=[...new Set(M.secs.map(s=>s.t))];const ds=[...(DISTS[c]||[]).filter(d=>have.includes(d)),...have.filter(d=>!(DISTS[c]||[]).includes(d))];$('#dist').innerHTML=ds.map(d=>`<option value="${d}">${d.replace(/^台/,'臺')}</option>`).join('')+'<option value="*">（全部行政區）</option>';
+ fillPlan();
+ if(!keep){let st={};try{st=JSON.parse(localStorage.getItem('tpq-'+c)||'{}')}catch(e){}if(st.d&&ds.includes(st.d))$('#dist').value=st.d;fillSec();$('#sec').value=st.s||''}else fillSec()}
+async function boot(){
+ let c='tp';try{c=localStorage.getItem('tpq-city')||'tp'}catch(e){}
+ const p=parseHash();if(p)c=p[0];else if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+ await setCity(c);recent();initIntent();
+ if(p)await openQuery(...p);
+ addEventListener('hashchange',()=>{if(location.hash==LASTH)return;const q=parseHash();if(q)openQuery(...q)})
+}
+function parseHash(){let h='';try{h=/^#(ur|case)/.test(location.hash)?'':decodeURIComponent(location.hash.slice(1))}catch(e){return null}let p=h?h.split('|'):[];if(p.length==3)p=['tp',...p];
+ if(p.length<4||!CITY[p[0]]||!p[1]||!p[2]||(!p[3]&&p[2][0]!='@'))return null;return [p[0],p[1],p[2],p[3],p[4]?p[4].split(',').filter(x=>CASES.some(c=>c.id==x)):null]}
+async function fillPlan(){const el=$('#qplan');if(!el)return;if(C=='tp'){$('#qplanbox').hidden=true;el.value='';applyPlanMode();return}$('#qplanbox').hidden=false;let idx=[];try{idx=await paIndex()}catch(e){}
+ const d=$('#dist').value,L=idx.filter(x=>x[0]==C).sort((a,b)=>a[2].localeCompare(b[2],'zh-Hant'));const inD=L.filter(x=>d!='*'&&(x[4]||[]).includes(d)),oth=L.filter(x=>!inD.includes(x));const keep=el.value;const o=x=>`<option value="${x[1]}">${esc(x[2])}（約 ${fmt(x[3],0)} 公頃）</option>`;
+ el.innerHTML='<option value="">不指定</option>'+(inD.length?`<optgroup label="涵蓋${esc(d)}">${inD.map(o).join('')}</optgroup>`:'')+(oth.length?`<optgroup label="${inD.length?'其他計畫區':'全部計畫區'}">${oth.map(o).join('')}</optgroup>`:'');if(L.some(x=>x[1]==keep))el.value=keep;applyPlanMode()}
+function fillSec(){const d=$('#dist').value;const all=d=='*';const L=M.secs.filter(s=>all||s.t==d||(s.ta||[]).includes(d)).sort((a,b)=>a.s.localeCompare(b.s,'zh-Hant-TW'));$('#sec').innerHTML='<option value="">請選擇地段（'+L.length+' 個）</option>'+L.map(s=>`<option value="${esc(all?s.s+'@'+s.t:s.s)}">${esc(s.s)}${all?'（'+esc(s.t)+(s.ta?'、'+esc(s.ta.join('、')):'')+'）':s.t!=d?'（跨'+esc(s.t)+'）':''}</option>`).join('')}
+$('#dist').addEventListener('change',()=>{$('#msg').textContent='';fillSec();fillPlan()});
+$('#city').addEventListener('change',async e=>{$('#res').innerHTML='';RES=null;SITE=null;SEL=[];FS=newFS();$('#msg').textContent='';$('#lots').value='';$('#qzt').value='';try{localStorage.setItem('tpq-city',e.target.value);history.replaceState(null,'',location.pathname+location.search)}catch(x){}await setCity(e.target.value);drawPicker()});
+function recent(){let r=[];try{r=JSON.parse(localStorage.getItem('tpq-r')||'[]')}catch(e){}
+ $('#recent').innerHTML=r.map((x,i)=>`<button type="button" data-i="${i}">${esc((CITY[x.c||'tp']||CITY.tp).name.slice(0,2)+' '+x.d.slice(0,2))} ${x.s[0]=='@'?esc(x.l.length>14?x.l.slice(0,14)+'…':x.l):esc(x.s)+' '+esc(x.l)}</button>`).join('');
+ $('#recent').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const x=r[+b.dataset.i];await openQuery(x.c||'tp',x.d,x.s,x.l,null)}}
+async function openQuery(c,d,sec,lots,sel){if(c!=C)await setCity(c,true);$('#dist').value=d;fillSec();await fillPlan();if(sel){SEL=sel;FS=fsFromIds(sel)}if(sec&&sec[0]=='@'){$('#qplan').value=sec.slice(1);applyPlanMode();if(sel){SEL=sel;FS=fsFromIds(sel)}drawPicker();renderIQ1();planCondVis();return run()}$('#qplan').value='';applyPlanMode();if(sel){SEL=sel;FS=fsFromIds(sel)}drawPicker();renderIQ1();$('#sec').value=sec;$('#lots').value=lots;return run()}
+function saveRecent(d,s,l){let r=[];try{r=JSON.parse(localStorage.getItem('tpq-r')||'[]')}catch(e){}
+ r=[{c:C,d,s,l},...r.filter(x=>!((x.c||'tp')==C&&x.d==d&&x.s==s&&x.l==l))].slice(0,6);try{localStorage.setItem('tpq-r',JSON.stringify(r));localStorage.setItem('tpq-'+C,JSON.stringify({d,s}));localStorage.setItem('tpq-city',C)}catch(e){}recent()}
+const normLot=t=>{t=half(t).replace(/之/g,'-').trim();let m=t.match(/^(\d{1,4})(?:-(\d{1,4}))?$/);if(m)return +m[2]?`${+m[1]}-${+m[2]}`:`${+m[1]}`;m=t.match(/^(\d{4})(\d{4})$/);if(m)return +m[2]?`${+m[1]}-${+m[2]}`:`${+m[1]}`;return null};
+async function loadCases(k){const cc=ccache[C];if(!cc[k]){if(C=='tp'){cc[k]=await J('data/c/d'+M.dcode[k]+'.json').catch(()=>[])}else{if(!cc.__all)cc.__all=await J(CITY[C].base+'c/all.json').catch(()=>({}));cc[k]=cc.__all[k]||[]}}return cc[k]}
+async function load(code){const t=(M.secs.find(x=>x.c==code)||{}).t;const n=M.dcode[t];const cc=cache[C];
+ if(!cc[n])cc[n]=await J(CITY[C].base+'d/d'+n+'.json');
+ if(C=='tp'){const P=cc[n][code];if(!P)throw new Error('no sec');return P}
+ const P=cc[n].s[code];if(!P)throw new Error('no sec');return {...P,z:cc[n].z}}
+
+$('#f').addEventListener('submit',e=>{e.preventDefault();run()});
+let CUR=null;
+async function run(){
+ $('#msg').textContent='';$('#res').innerHTML='';RES=null;
+ const pv=$('#qplan').value;if(pv)return planOnly(pv);
+ let d=$('#dist').value,sn=half($('#sec').value).replace(/\s/g,'').replace(/台/g,'臺');if(sn.includes('@')){[sn,d]=sn.split('@')}
+ const inD=s=>s.t==d||(s.ta||[]).includes(d);const sec=M.secs.find(s=>s.t==d&&s.s==sn)||M.secs.find(s=>inD(s)&&s.s==sn)||M.secs.find(s=>inD(s)&&s.s==sn+'段');
+ if(!sec){$('#msg').textContent=sn?'找不到「'+d+sn+'」，請從清單選擇地段。':'請先選擇地段。';return}
+ const raw0=$('#lots').value.split(/[\s,，、;；]+/).filter(Boolean);const bad=raw0.filter(x=>!normLot(x));const raw=raw0.filter(x=>normLot(x));const lots=raw.map(normLot);
+ if(!raw.length){$('#msg').textContent=raw0.length?'地號格式有誤（'+bad.join('、')+'），例如 203、203-1、02030001。':'請輸入地號。';return}
+ $('#msg').textContent='查詢中…';let P;try{P=await load(sec.c)}catch(e){$('#msg').textContent='資料讀取失敗';return}$('#msg').textContent='';
+ const found=lots.map(l=>({l,r:P.p.find(x=>x[0]==l)}));
+ saveRecent(d,sec.s,raw.join(' '));
+ CUR={sec,P,found};
+ if(!found.some(f=>f.r)){$('#msg').textContent='此地段查無 '+found.map(f=>f.l).join('、')+' 地號（可能已合併、分割或重測）。';return}
+ const nf=found.filter(f=>!f.r).map(f=>f.l);const W=[];if(nf.length)W.push('輸入 '+found.length+' 筆，其中 '+nf.length+' 筆查無：'+nf.join('、')+'（可能已合併、分割或重測）');if(bad.length)W.push('格式有誤已略過：'+bad.join('、'));
+ await buildResult();$('#msg').textContent=W.join('；');setHash()}
+
+// 每筆地號的分區摘要（兩市共用）
+function zoneOf(r){const P=CUR.P;
+ if(C=='tp'){const dz=r[4].map(i=>P.zd[i]),mz=r[5].map(i=>P.zm[i]);const main=(dz[0]||mz[0]||{}).z||'';const ru=rule(main);return {dz,mz,main,bcr:ru&&ru.bcr,far:ru&&ru.far,ru}}
+ const zs=r[4].map(i=>P.z[i]).filter(Boolean);const nu=r[5]?{z:M.nuz[r[5][0]],u:M.nuu[r[5][1]]}:null;
+ if(zs.length){const z=zs[0];return {zs,nu,main:z.z,bcr:num(z.b),far:num(z.f),urban:true}}
+ if(nu){const t=NU9[nu.u];return {zs,nu,main:nu.z?nu.z+'｜'+(nu.u||'未編定'):(nu.u||''),bcr:t?t[0]:null,far:t?t[1]:null,urban:false}}
+ return {zs,nu,main:'',bcr:null,far:null}}
+function landType(z){
+ if(C=='tp'){if(!z.main)return {k:'—',t:'未套疊到分區'};if(/陽明山公園|國家公園/.test(z.main))return {k:'國家公園',t:'國家公園土地（陽明山國家公園）'};return {k:'都市土地',t:'都市土地'}}
+ if(z.urban)return {k:'都市土地',t:'都市土地（'+((z.zs[0]||{}).a||'都市計畫區')+'）'};
+ if(z.nu){const u=z.nu.u||'未編定';if(z.nu.z=='國家公園區')return {k:'國家公園',t:'國家公園土地（地籍註記使用地：'+u+'）',u};return {k:'非都市土地',t:'非都市土地（'+(z.nu.z||'')+u+'）',u,zu:(z.nu.z||'')+u}}
+ return {k:'—',t:'未套疊到分區或編定'}}
+function multi(){const {sec,found}=CUR;let tot=0,tf=0;
+ const rows=found.map((f,i)=>{if(!f.r)return `<tr><td>${esc(f.l)}</td><td colspan="3" class="small">查無此地號</td></tr>`;const z=zoneOf(f.r);const far=z.far?f.r[1]*z.far/100:null;tot+=f.r[1];if(far)tf+=far;
+  const many=(z.dz&&z.dz.length>1)||(z.zs&&z.zs.length>1);
+  const lt=landType(z);return `<tr class="row" data-i="${i}"><td>${esc(f.l)}</td><td>${esc(lt.k=='非都市土地'?lt.zu:(z.main||'—'))}${many?' 等':''}<br><span class="small">${esc(lt.k)}</span></td><td class="num">${fmt(f.r[1],2)}</td><td class="num">${far?fmt(far,1):(z.urban===false?'依容許使用':'依計畫書')}</td></tr>`}).join('');
+ $('#multi').innerHTML=`<div class="sec"><h2>${esc(CITY[C].name)}${esc(sec.t)} ${esc(sec.s)}｜${found.length} 筆</h2><div class="scroll"><table class="sum"><thead><tr><th>地號</th><th>分區／用地</th><th style="text-align:right">面積㎡</th><th style="text-align:right">基準容積㎡</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td><b>合計</b></td><td></td><td class="num"><b>${fmt(tot,2)}</b></td><td class="num"><b>${fmt(tf,1)}</b></td></tr></tfoot></table></div><p class="small">點任一筆看詳細資料。基準容積合計不含「依計畫書」「依容許使用」的地號。</p><div class="actions"><button type="button" class="pri" data-case="*">用這 ${found.filter(f=>f.r).length} 筆做案件分類</button></div></div>`;
+ $('#multi').querySelectorAll('tr.row').forEach(tr=>tr.onclick=()=>{detail(found[+tr.dataset.i].r,true);$('#detail').scrollIntoView({behavior:'smooth'})})}
+
+// ---- 計畫案比對 ----
+const dnum=d=>String(d||'0.0.0').split('.').map(Number).reduce((x,y)=>x*100+y);
+function lotTest(n,sec,lot){const mother=lot.split('-')[0];const i=n.indexOf(sec.s);if(i<0)return null;const tail=n.slice(i+sec.s.length,i+sec.s.length+60);const m=tail.match(/^([\d\-、，,及與和至~～\s]+)地號/);
+ if(m){const nums=m[1].split(/[、，,及與和\s]+/).filter(Boolean);return nums.some(x=>x==lot||x==mother||x.split('-')[0]==mother&&x==lot)?'sure':'maybe'}return 'maybe'}
+function matchCases(sec,lot,Cd,CITYC){Cd=Cd||[];CITYC=CITYC||[];
+ const base=sec.s.replace(/[一二三四五六七八九十]+小段$/,'');const hasSmall=base!==sec.s;
+ const out=[];const seen=new Set();
+ const test=c=>{const n=c.n;let cls=lotTest(n,sec,lot);
+  if(!cls&&hasSmall&&new RegExp(base+'(?![一二三四五六七八九十\\d]+小段)').test(n))cls='maybe';
+  if(!cls&&/通盤檢討|通檢/.test(n)&&!/所圍|附近|以[東西南北]|兩側|沿線|地號|段\d|街廓|特定專用區|專用區/.test(n)&&(n.includes(sec.t)||/(臺北市|台北市|本市)(都市計畫|主要計畫|土地使用分區|公共設施|.{0,12}用地)/.test(n))&&!DISTS.tp.some(x=>x!=sec.t&&n.includes(x)))cls='area';
+  if(cls){const k=c.d+'|'+(c.doc.replace(/\D/g,'').slice(-8)||c.n.slice(0,12));if(!seen.has(k)){seen.add(k);out.push({...c,cls})}}};
+ Cd.forEach(test);CITYC.forEach(test);out.sort((a,b)=>dnum(a.d)-dnum(b.d));return {out,all:Cd}}
+function matchCasesNT(sec,lot,plans,zs){const out=[];const seen=new Set();const own=new Set(zs.map(z=>z.cn).filter(Boolean));
+ const base=sec.s.replace(/[一二三四五六七八九十]+小段$/,'');const hasSmall=base!==sec.s;
+ for(const {name,list} of plans)for(const c of list){const n=c.n;let cls=null;
+  if(own.has(n))cls='own';else{cls=lotTest(n,sec,lot);if(!cls&&hasSmall&&n.includes(base+'段'))cls='maybe';
+   if(!cls&&/通盤檢討|通檢/.test(n)&&!/專案|所圍|附近|周邊|兩側|沿線|以[東西南北]|地號|街廓|段\d|地區\)|地區）/.test(n))cls='area'}
+  if(cls&&!seen.has(n)){seen.add(n);out.push({...c,cls,plan:name})}}
+ out.sort((a,b)=>dnum(a.d)-dnum(b.d));return out}
+
+// ---- 環境敏感（兩市共用） ----
+function esBlock(r,P,esn){const se=P.se||[];const need=[],free=[];se.forEach((v,i)=>(v?need:free).push(i));
+ const qtxt=q=>q.replace(/^[\d、\-.]+/,'').replace(/【名稱：\s*(.+?)】/,'：$1');
+ const esRow=i=>{const it=M.items[i];const L=it.layers||[];let res;if(!L.length)res=it.pending?'<span class="u">未比對</span>':'<span class="u">無圖資</span>';else{const hit=L.some(k=>r[6].includes(k));res=hit?'<span class="y">落入</span>':'<span class="n">未落入</span>'}
+  return `<tr><td>${res}</td><td>${esc(qtxt(it.q))}<br><span class="small">${esc(it.lvl)}${it.ag?'｜查復：'+esc(it.ag):''}${it.pending?'｜公司有圖資，'+esc(it.pending):''}</span></td></tr>`};
+ const counts={y:0,n:0,u:0};need.forEach(i=>{const L=M.items[i].layers||[];if(!L.length)counts.u++;else if(L.some(k=>r[6].includes(k)))counts.y++;else counts.n++});
+ const needLayers=new Set(need.flatMap(i=>M.items[i].layers||[]));const extra=r[6].filter(i=>!needLayers.has(i)).map(i=>M.es[i].name);
+ return se.length?`<p style="margin-top:0">環境敏感地區單一窗口：本地段<b>應查 ${need.length} 項</b>、免查 ${free.length} 項。應查項目用公司圖資（115.03 版）比對：<b class="y">落入 ${counts.y}</b>、<b class="n">未落入 ${counts.n}</b>、<b class="u">無圖資或未比對 ${counts.u}</b>。</p>
+  <table class="es">${need.map(esRow).join('')}</table>
+  <p class="small">「無圖資」與「未比對」的項目沒有用公司圖資確認，請向查復機關查詢或至<a href="https://eland.nlma.gov.tw/seportal/" target="_blank" rel="noopener">環境敏感地區單一窗口</a>申請正式查詢。「未落入」以本筆土地內部取樣點判斷，邊界附近請以正式查復為準。</p>
+  ${extra.length?`<p class="small">另落入以下免查項目的公司圖資範圍（供參考）：${extra.map(esc).join('、')}</p>`:''}
+  <details><summary>免查項目 ${free.length} 項</summary><table class="es">${free.map(i=>`<tr><td class="small">免查</td><td>${esc(qtxt(M.items[i].q))}</td></tr>`).join('')}</table></details>`
+  :`<p class="small">本地段沒有應免查資料。公司圖資比對：${esn.length?esn.map(esc).join('、'):'未落入任何已比對圖層'}。</p>`}
+const TAG={sure:['確定涉及','var(--bad)'],own:['現行分區依據','var(--bad)'],area:['全區適用','var(--acc)'],maybe:['可能涉及','var(--warn)']};
+function claudeBlock(q){return `<div class="sec"><h2>請 Claude 補查最新資料</h2><p class="small" style="margin-top:0">本頁是 ${esc(M.built)} 的資料快照。需要確認是否有新的計畫案或環敏圖資更新時，複製下面的指令貼到 Claude。</p>
+ <p style="background:var(--soft);border-radius:10px;padding:10px;font-size:14px">${esc(q)}</p>
+ <div class="actions"><button type="button" class="pri" id="cp">複製指令</button><a href="https://claude.ai/new" target="_blank" rel="noopener">開啟 Claude</a></div></div>`}
+function wire(q,fromMulti){const bk=$('#bk');if(bk)bk.onclick=()=>$('#multi').scrollIntoView({behavior:'smooth'});
+ $('#cp').onclick=e=>{(navigator.clipboard?navigator.clipboard.writeText(q):Promise.reject()).then(()=>e.target.textContent='已複製',()=>e.target.textContent='請長按上方文字複製')};
+ if(!fromMulti)$('#detail').scrollIntoView({behavior:'smooth'})}
+const linksHtml=(rel,L)=>`<div class="sec"><h2>相關法令與連結</h2><ul style="margin:0;padding-left:1.2em">${rel.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="actions">${L.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>`;
+function relLaws(main,esn,nu){const rel=[];if(/住宅|商業/.test(main))rel.push('都市更新條例、都市更新建築容積獎勵辦法（容積上限 1.5 倍基準容積）','都市危險及老舊建築物加速重建條例（上限 1.3 倍基準容積）','都市計畫容積移轉實施辦法（接受基地一般上限 30%）');
+ if(/用地$/.test(main)&&!nu)rel.push('都市計畫法 §42–§51（公共設施保留地）','都市計畫公共設施用地多目標使用辦法','都市計畫容積移轉實施辦法（保留地可為送出基地）');
+ if(/農業區/.test(main)&&!nu)rel.push('都市計畫農業區變更使用審議規範');if(/工業區/.test(main)&&!nu)rel.push('都市計畫工業區檢討變更審議規範');
+ if(nu)rel.push('區域計畫法、非都市土地使用管制規則（§6 容許使用、§9 建蔽率容積率）','非都市土地開發審議作業規範（變更編定、開發許可）');
+ if(/保存|古蹟/.test(main)||esn.some(n=>/古蹟|歷史建築|紀念建築|考古/.test(n)))rel.push('文化資產保存法');
+ if(esn.some(n=>/山坡地|土石流|特定水土/.test(n))||/山坡地/.test(main))rel.push('山坡地保育利用條例、水土保持法');
+ rel.push('國土計畫法 §20–§23（國土功能分區）');return rel}
+function head(sec,lot,pills,z,r,kv){const far=z.far?r[1]*z.far/100:null;
+ return `<div class="sec"><div class="small">${esc(CITY[C].name)}${esc(sec.t)} ${esc(sec.s)}（${esc(sec.c)}）</div><h2 style="font-size:22px;margin:2px 0 6px">${esc(lot)} 地號</h2>${pills}
+ <div class="kpis"><div><span>面積</span><b>${fmt(r[1],2)} ㎡</b></div><div><span>建蔽／容積</span><b>${z.bcr&&z.far?z.bcr+'／'+z.far+'%':(z.urban===false?'依容許使用':'依計畫書')}</b></div><div><span>基準容積</span><b>${far?fmt(far,1)+' ㎡':'—'}</b></div></div>
+ <dl class="kv"><dt>土地類別</dt><dd><b>${esc(landType(z).t)}</b></dd><dt>公告現值</dt><dd>${r[2]?fmt(r[2])+' 元/㎡':'—'}</dd><dt>權屬</dt><dd>${OWN[r[3]]}${(()=>{const o=(CUR.P.o||[])[r[7]];return r[7]!=null&&o?`<br><span class="small">${esc(o[0]||'')}${o[1]?`｜管理者：${esc(o[1])}`:''}</span>`:''})()}</dd>${kv}</dl></div>`}
+
+async function lotParts(r){return C=='tp'?detailTP(r):detailNT(r)}
+
+async function detailTP(r,fromMulti){const {sec,P}=CUR;const [CD,CC]=await Promise.all([loadCases(sec.t),loadCases('全市')]);const lot=r[0];const z=zoneOf(r);const ru=z.ru;
+ const zp=[...new Set(z.dz.map(x=>x.z))].map((x,i)=>`<span class="pill" style="${i?'':'background:light-dark(#f3ead4,#3a3220)'}">${esc(x)}</span>`).join('')||'<span class="pill">細部計畫圖未涵蓋</span>';
+ const mp=[...new Set(z.mz.map(x=>x.z))].map(x=>`<span class="pill" style="font-size:13px">主計：${esc(x)}</span>`).join('');
+ const orig=z.dz.filter(x=>x.orig).map(x=>x.orig);const note=z.dz.filter(x=>x.note).map(x=>x.note);
+ const esn=r[6].map(i=>M.es[i].name);let fz='城鄉發展地區第一類',fzn='都市計畫土地，依現行都市計畫管制。';
+ if(/河川區/.test(z.main)||(!z.main&&esn.some(n=>/河川區域/.test(n)))){fz='國土保育地區第四類';fzn='臺北市草案將淡水河、基隆河、新店溪流域及關渡自然公園劃為國保四。'}
+ else if(/陽明山公園/.test(z.main)||esn.some(n=>/國家公園/.test(n))){fz='國土保育地區第三類（國家公園）';fzn='位於陽明山國家公園範圍，依國家公園計畫管制。'}
+ else if(/農業區/.test(z.main)&&/(士林|北投)/.test(sec.t)){fz='城鄉發展地區第一類或農業發展地區第五類（審議中）';fzn='關渡、洲美農業區之功能分區，內政部國審會 115.06 仍在討論。'}
+ const mc=matchCases(sec,lot,CD,CC);
+ const tl=mc.out.length?`<ul class="tl">${mc.out.map(c=>`<li class="${c.cls}"><span class="d">${esc(c.d)}</span>${esc(c.n)}<span class="tag" style="color:${TAG[c.cls][1]}">${TAG[c.cls][0]}</span><br><span class="small">${esc(c.doc)}｜<a href="${esc(c.u)}" target="_blank" rel="noopener">來源計畫書 p.${c.pg}</a></span></li>`).join('')}</ul>`:'<p class="small">未比對到點名本地段或本區通檢的計畫案。</p>';
+ const allc=mc.all.length?`<details><summary>${esc(sec.t)}歷年計畫案全部 ${mc.all.length} 案</summary><ul class="tl">${mc.all.map(c=>`<li><span class="d">${esc(c.d)}</span>${esc(c.n)}<br><span class="small">${esc(c.doc)}</span></li>`).join('')}</ul></details>`:`<p class="small">${esc(sec.t)}歷年計畫案清單尚未建立。</p>`;
+ const q=`請查詢臺北市${sec.t}${sec.s}${lot}地號：確認現行使用分區與土管、涉及的通盤檢討與個案變更、環境敏感地區應查項目結果，並與查詢頁資料（${M.built}）比對是否有更新。`;
+ const L=[['臺北市土地使用分區管制自治條例','https://laws.gov.taipei/Law/LawSearch/LawArticleContent/FL003962'],['臺北市都市計畫整合查詢系統','https://www.webgis.udd.gov.taipei/upis/Default'],['環境敏感地區單一窗口','https://eland.nlma.gov.tw/seportal/'],['地籍圖資便民服務','http://easymap.land.moi.gov.tw/']];
+ return {head:`${head(sec,lot,zp+mp,z,r,`${orig.length?`<dt>原屬分區</dt><dd>${esc(orig.join('、'))}</dd>`:''}${note.length?`<dt>分區說明</dt><dd>${esc(note.join('、'))}</dd>`:''}${z.dz.length>1?`<dt>注意</dt><dd>本筆跨 ${z.dz.length} 種分區，以分區證明為準</dd>`:''}`)}`,land:`<div class="sec"><h2>國土計畫</h2><p style="margin:0"><b>${esc(fz)}</b>（臺北市國土功能分區圖草案）</p><p class="small" style="margin:4px 0 0">${esc(fzn)}臺北市全區已發布都市計畫或國家公園計畫，免擬縣市國土計畫，但須劃設功能分區圖；以內政部核定公告為準。</p></div>`,tg:`<div class="sec"><h2>土管規範</h2>${ru&&ru.special?`<p>「${esc(z.main)}」為特定分區或「(特)」分區，建蔽率、容積率及使用項目依各該細部計畫書規定${orig.length?'，原屬分區為「'+esc(orig.join('、'))+'」':''}。</p>`:ru?`<p style="margin:0">${ru.bcr?`建蔽率 ${ru.bcr}%、容積率 ${ru.far}%${ru.relax?`；無法用足容積時建蔽率可放寬至 ${ru.relax}%`:''}。`:''}${esc(ru.note)}</p><p class="small">依據：臺北市土地使用分區管制自治條例 ${esc(ru.art)}。細部計畫書另有規定者從其規定。</p>`:'<p class="small">查無對應規定，請查各該都市計畫書。</p>'}</div>`,ur:`${urBlock(z,r)}`,hist:`<div class="sec"><h2>分區沿革與涉及計畫案</h2><p class="small" style="margin-top:0">依計畫案名稱比對：<b style="color:var(--bad)">確定涉及</b>＝案名點到本地段與本地號；<b style="color:var(--acc)">全區適用</b>＝本區通盤檢討；<b style="color:var(--warn)">可能涉及</b>＝案名點到本地段但未列本地號。案名只寫路名的案件比對不到，地段重測前的舊段名也比對不到。</p>${tl}${allc}</div>`,env:`<div class="sec"><h2>環境敏感地區</h2>${esBlock(r,P,esn)}</div>`,links:`${linksHtml(relLaws(z.main,esn,null),L)}`,claude:claudeBlock(q),q}}
+
+// ---- 新北市、桃園市等（國土管理署分區圖資） ----
+function fzNT(z,esn){const m=z.main||'';
+ if(z.urban){if(/河川區|保護區|保育區|行水區/.test(m))return ['國土保育地區第四類','都市計畫保護區、河川區等保育性質分區，通案劃設為國保四。'];
+  if(/農業區/.test(m)&&CITY[C].agri){const o=CITY[C].agri((z.zs[0]||{}).a||'');if(o)return o}
+  if(/農業區/.test(m))return ['城鄉發展地區第一類或農業發展地區第五類',CITY[C].name+'都市計畫農業區依國土功能分區圖草案劃設，可能為農五，請以草案圖面確認。'];
+  return ['城鄉發展地區第一類','都市計畫土地，依現行都市計畫管制。']}
+ const nz=(z.nu&&z.nu.z)||'';const T={'國家公園區':['國土保育地區第三類','位於國家公園範圍，依國家公園計畫管制。'],'特定農業區':['多為農業發展地區第一類','特定農業區通案多劃為農一，實際依劃設條件判定。'],'一般農業區':['多為農業發展地區第二類','一般農業區通案多劃為農二，實際依劃設條件判定。'],'山坡地保育區':['農業發展地區第三類或國土保育地區第一、二類','山坡地保育區依坡度、林業用地、環敏等條件分別劃設。'],'森林區':['多為國土保育地區第一或二類','森林區依環境敏感條件劃設。'],'鄉村區':['農業發展地區第四類或城鄉發展地區第二類之一','鄉村區依'+CITY[C].name+'草案的鄉村區單元判定。'],'工業區':['多為城鄉發展地區第二類之一','依區域計畫編定之工業區通案劃為城二之一。'],'河川區':['多為國土保育地區第一類','河川區域通案劃為國保一。'],'特定專用區':['依開發性質判定','特定專用區依原開發許可性質，劃為城鄉發展地區或其他分區。'],'海域區':['海洋資源地區','依海域範圍劃設。']};
+ return T[nz]||['依'+CITY[C].name+'國土功能分區圖草案','非都市土地依劃設條件判定。']}
+async function detailNT(r,fromMulti){const {sec,P}=CUR;const lot=r[0];const z=zoneOf(r);const esn=r[6].map(i=>M.es[i].name);
+ const acs=[...new Set(z.zs.map(x=>x.ac))];const plans=await Promise.all(acs.map(async ac=>({name:M.plans[ac]||ac,list:await loadCases(ac)})));
+ let pills='';
+ if(z.urban)pills=[...new Set(z.zs.map(x=>x.z))].map((x,i)=>`<span class="pill" style="${i?'':'background:light-dark(#f3ead4,#3a3220)'}">${esc(x)}</span>`).join('')+[...new Set(z.zs.map(x=>x.a))].map(a=>`<span class="pill" style="font-size:13px">${esc(a)}</span>`).join('');
+ else if(z.nu)pills=`<span class="pill" style="background:light-dark(#e2ece4,#1f2b22)">非都市土地</span><span class="pill" style="background:light-dark(#f3ead4,#3a3220)">${esc(z.nu.z||'—')}</span><span class="pill">${esc(z.nu.u||'未編定')}</span>`;
+ else pills='<span class="pill">未套疊到都市計畫分區或非都市編定</span>';
+ const z0=z.zs[0]||{};
+ const kv=z.urban?`${z0.cn?`<dt>現行分區依據</dt><dd>${esc(z0.cd)} ${esc(z0.cn)}</dd>`:''}${z0.pre?`<dt>變更前分區</dt><dd>${esc(z0.pre)}</dd>`:''}${z0.cond?`<dt>附帶條件</dt><dd>${esc(z0.cond)}</dd>`:''}${z0.rule?`<dt>建築規定</dt><dd>${esc(z0.rule)}</dd>`:''}${z0.note?`<dt>備註</dt><dd>${esc(z0.note)}</dd>`:''}${z.zs.length>1?`<dt>注意</dt><dd>本筆跨 ${z.zs.length} 個分區範圍，以分區證明為準</dd>`:''}${z.nu?`<dt>地籍註記</dt><dd>${esc([z.nu.z,z.nu.u].filter(Boolean).join('｜'))}</dd>`:''}`:'';
+ const [fz,fzn]=fzNT(z,esn);
+ // 土管
+ let tg;
+ if(z.urban){const special=/\(特\)|特定|專用區|開發區|\(附\)/.test(z.main);
+  tg=`<p style="margin:0">${z.bcr&&z.far?`建蔽率 ${z.bcr}%、容積率 ${z.far}%（${esc(z0.a)}現行分區圖資）。`:`現行分區圖資未載明建蔽率、容積率${(z0.b&&z0.b!='0')||(z0.f&&z0.f!='0')?`（建蔽：${esc(z0.b||'—')}；容積：${esc(z0.f||'—')}）`:''}，請查計畫書。`}</p>
+  <p class="small">使用項目、退縮、停車、獎勵等依「${esc(CITY[C].rule)}」及「${esc(z0.a)}」細部計畫土地使用分區管制要點；${special?'本分區為特定、專用或附帶條件分區，請以細部計畫書規定為準。':'細部計畫另有規定者從其規定。'}</p>`}
+ else if(z.nu){const t=NU9[z.nu.u];
+  const u=z.nu.u||'';const o=NU9X.find(x=>x[0].test(u));
+  tg=`<p style="margin:0">${t?`建蔽率 ${t[0]}%、容積率 ${t[1]}%（非都市土地使用管制規則 §9 第 1 項上限；縣市政府得酌予調降）。`:o?`「${esc(u)}」不在 §9 第 1 項表列，依 §9 第 5 項由${esc(o[1])}會同建築管理、地政機關訂定：${esc(o[2])}`:`「${esc(u||'未編定')}」請依編定前使用或向地政機關確認。`}</p>
+  <p class="small">容許使用項目依非都市土地使用管制規則 §6 附表一；${z.nu.z=='國家公園區'?'國家公園區內土地依國家公園計畫管制。':'經核定之土地使用計畫低於通案規定者，依核定計畫管制。'}</p>`}
+ else tg='<p class="small">查無分區資料，請以土地使用分區證明為準。</p>';
+ // 計畫案
+ const mc=matchCasesNT(sec,lot,plans,z.zs);const total=plans.reduce((a,p)=>a+p.list.length,0);
+ const tl=!z.urban?'<p class="small">非都市土地，不適用都市計畫案比對。</p>':mc.length?`<ul class="tl">${mc.map(c=>`<li class="${c.cls=='own'?'sure':c.cls}"><span class="d">${esc(c.d)}</span>${esc(c.n)}<span class="tag" style="color:${TAG[c.cls][1]}">${TAG[c.cls][0]}</span>${plans.length>1?`<br><span class="small">${esc(c.plan)}</span>`:''}</li>`).join('')}</ul>`:'<p class="small">未比對到點名本地段或本計畫區通檢的計畫案。</p>';
+ const allc=z.urban&&total?plans.map(p=>`<details><summary>${esc(p.name)}現行圖資中的計畫案 ${p.list.length} 案</summary><ul class="tl">${p.list.map(c=>`<li><span class="d">${esc(c.d)}</span>${esc(c.n)}</li>`).join('')}</ul></details>`).join(''):'';
+ const q=`請查詢${CITY[C].name}${sec.t}${sec.s}${lot}地號：確認現行使用分區（或非都市使用分區與編定）與土管、涉及的通盤檢討與個案變更、國土功能分區草案、環境敏感地區應查項目結果，並與查詢頁資料（${M.built}）比對是否有更新。`;
+ const L=[...CITY[C].links,['全國法規資料庫','https://law.moj.gov.tw/'],['環境敏感地區單一窗口','https://eland.nlma.gov.tw/seportal/'],['地籍圖資便民服務','http://easymap.land.moi.gov.tw/']];
+ return {head:`${head(sec,lot,pills,z,r,kv)}`,land:`<div class="sec"><h2>國土計畫</h2><p style="margin:0"><b>${esc(fz)}</b>（推估，非正式圖面）</p><p class="small" style="margin:4px 0 0">${esc(fzn)}${esc(CITY[C].fz)}</p></div>`,tg:`<div class="sec"><h2>土管規範</h2>${tg}</div>`,ur:`${urBlock(z,r)}`,hist:`<div class="sec"><h2>分區沿革與涉及計畫案</h2>${z.urban?'':tl}<p class="small" style="margin-top:0;${z.urban?'':'display:none'}">來源為內政部國土管理署都市計畫使用分區圖資（114.12）中各分區的「計畫案名稱」，只包含目前仍為某分區依據的計畫案，已被後案取代的歷史案件不在其中。<b style="color:var(--bad)">現行分區依據</b>＝本筆所在分區的最新計畫案；<b style="color:var(--bad)">確定涉及</b>＝案名點到本地段與本地號；<b style="color:var(--acc)">全區適用</b>＝本計畫區通盤檢討；<b style="color:var(--warn)">可能涉及</b>＝案名點到本地段但未列本地號。</p>${z.urban?tl:''}${allc}</div>`,env:`<div class="sec"><h2>環境敏感地區</h2>${esBlock(r,P,esn)}</div>`,links:`${linksHtml(relLaws(z.main,esn,z.urban?null:z.nu),L)}`,claude:claudeBlock(q),q}}
+// ===== 都更／危老規定資料（案件分類引用）（115.12 整理；以原文為準）=====
+const MJ=p=>'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode='+p;
+const TPL=f=>'https://laws.gov.taipei/Law/LawSearch/LawArticleContent/'+f;
+const UR_C={
+ laws:[['都市更新條例（113.11.13）',MJ('D0070008')],['都市更新建築容積獎勵辦法（114.01.13）',TPL('FL003615')],['都市危險及老舊建築物加速重建條例（112.12.06）',MJ('D0070249')],['都市危險及老舊建築物建築容積獎勵辦法（114.03.04）',MJ('D0070258')],['都市計畫容積移轉實施辦法（103.08.04）',TPL('FL003616')],['都市更新法規網（中央＋各縣市法規）','https://uract.nlma.gov.tw/'],['都市更新入口網（作業手冊、同意書格式）','https://twur.nlma.gov.tw/']],
+ flow:[['① 更新地區／更新單元','政府劃定更新地區（§5–§9，含 §7 迅行劃定、§8 策略性更新地區）；或所有權人依 §23 自行劃定更新單元（依各縣市劃定基準；未劃定地區須符合 §6 第 1–3、6 款情形）。'],
+  ['② 事業概要（可免）','§22：私有土地及合法建物所有權人數、面積均超過 1/2 同意，送主管機關核准。已達 §37 事業計畫同意比率者可逕擬事業計畫。'],
+  ['③ 都市更新事業計畫','§32、§36、§37：報核 → 公開展覽 30 日並舉辦公聽會（全體同意者可縮為 15 日）→ 幹事會／專案小組 → 都更審議會 → 核定發布。'],
+  ['④ 權利變換計畫','§48 起：可與事業計畫併送（事權併送）；選任估價者、公展、審議、核定。協議合建者依 §44。'],
+  ['⑤ 執行','拆遷補償與安置、申請建照、施工、使用執照、產權登記與分配。']],
+ consent:[['事業概要（§22）','> 1/2','> 1/2',''],
+  ['公辦：公開評選委託實施（§12、§37）','> 1/2','> 1/2','公有土地面積 > 1/2 者，免取得私有同意'],
+  ['已劃定更新地區—§7 迅行劃定（§37）','> 1/2','> 1/2',''],
+  ['已劃定更新地區—§5、§8 劃定（§37）','> 3/4','> 3/4',''],
+  ['未劃定地區自行劃定（§23、§37）','> 4/5','> 4/5',''],
+  ['土地及樓地板面積均 > 9/10','不計人數','> 9/10','§37'],
+  ['協議合建未達全體同意（§44）','—','> 4/5','達成協議部分合建，其餘權利變換']],
+ cap:[['一般','基準容積 × 1.5'],['原建築容積高於基準容積（容積管制前已建或已申請建照之合法建物）','基準 × 0.3 ＋ 原容積，或 原容積 × 1.2，擇優'],['高氯離子／耐震能力不足而有明顯危害公共安全','原建築容積 × 1.3'],['§8 策略性更新地區，依 §12 公辦且面積 ≥ 1 公頃','基準 × 2，或 基準 × 0.5 ＋ 原容積，擇優'],['§7、§8 劃定地區','得放寬建築高度及建蔽率（建蔽率限住宅區，且不得超過原建蔽率）'],['地方自訂獎勵（§65 第 5 項後段）','原則 ≤ 基準容積 20%，特定情形可較高；併計仍受上限']],
+ bonus:[['§5','原建築容積高於基準容積','依原建築容積建築，或基準容積 10%（擇一）'],
+  ['§6','危險建築：限期拆除／評估有危險之虞','10%'],['§6','結構安全性能評估未達最低等級','8%'],
+  ['§7','捐贈社會福利或公益設施','捐贈樓地板面積 × 係數 1.0，上限 30%'],
+  ['§8','協助取得及開闢公共設施用地（登記公有）','公式計算，上限 15%'],
+  ['§9','古蹟、歷史、紀念建築、聚落建築群整體保存','實際面積 × 1.5；應予保存建築 × 1.0'],
+  ['§10','綠建築（候選證書）','鑽石 10／黃金 8／銀 6／銅 4／合格 2%（銅、合格限 §7 第 1 項第 3 款且 < 500㎡）'],
+  ['§11','智慧建築（候選證書）','鑽石 10／黃金 8／銀 6／銅 4／合格 2%（限制同上）'],
+  ['§12','無障礙','標章 5%；住宅性能評估第一級 4%、第二級 3%'],
+  ['§13','耐震','標章 10%；結構安全性能第一級 6%、第二級 4%、第三級 2%'],
+  ['§14','時程獎勵（108.05.15 修正施行起算）','第 1–5 年：劃定地區 10%、未劃定 7%；第 6–10 年（現行，至約 118.05）：劃定地區 5%、未劃定 3.5%'],
+  ['§15','更新單元規模','完整計畫街廓 5%；3,000㎡ 以上 5%，每增 100㎡ 加 0.3%；≥ 1 公頃 30%（後二款不累計）'],
+  ['§16','協議合建且一定規模、全體同意','5%'],
+  ['§17','處理占有他人土地之舊違章建築戶','依實測面積，上限 20%'],
+  ['§18','保證金與標章','標章類獎勵應繳保證金（公告現值 × 0.7 × 獎勵樓地板）；使照後 2 年內取得標章']],
+ wl:[['適用','都市計畫範圍內合法建築物：①限期拆除或有危險之虞；②結構安全性能評估未達最低等級；③屋齡 30 年以上，耐震能力未達一定標準且改善不具效益或無昇降設備。可合併鄰接土地（合併面積 ≤ 原基地面積且 ≤ 1,000㎡）。'],
+  ['同意','重建計畫須土地及合法建物所有權人 100% 同意。申請期限至 116.05.31（條例 §5 第 2 項，修法草案擬刪除）。'],
+  ['容積上限','基準容積 × 1.3，或原建築容積 × 1.15，擇優；得放寬建蔽率及高度（§6、§7）。'],
+  ['容積獎勵','§3 原容積 > 基準：10% 或依原容積；§4 危險 10%／未達最低等級 8%／耐震不足 6%；§4-1 < 200㎡ 小基地 2%；§5 退縮 4m 10%、2m 8%；§6 耐震標章 10%（性能 6／4／2）；§7 綠建築、§8 智慧建築 10／8／6／4／2（≥ 500㎡ 不適用銅、合格）；§9 無障礙 5／4／3；§10 協助開闢公設 ≤ 5%。須先申請 §3–§6 仍未達上限者，才可申請 §7–§10。'],
+  ['時程／規模','時程獎勵已於 114.05.11 結束；規模獎勵（200㎡ 起 2%，每增 100㎡ 加 0.5%）與時程合計 ≤ 10%，仍可申請。'],
+  ['稅賦','重建期間土地無法使用者免徵地價稅；完工後地價稅、房屋稅減半 2 年（自然人持有未移轉者，房屋稅減半可延長，最長 10 年）。']],
+ tdr:[['送出基地（§6）','①保存建築所定著之私有土地；②提供作公共開放空間（≥ 500㎡）之可建築土地；③私有公共設施保留地（不含應以區段徵收、市地重劃取得者）。'],
+  ['區位（§7）','送出與接受基地以同一主要計畫地區為原則。'],
+  ['接受基地上限（§8）','基準容積 30%；位於整體開發地區、實施都市更新地區或面臨永久性空地者 ≤ 40%。'],
+  ['折繳代金（§9-1）','委託 3 家以上專業估價者查估評定；代金專款專用於取得同一主要計畫區公共設施保留地。'],
+  ['與都更併用','更新事業可申請容積移轉，費用得列共同負擔；移入容積不受 §65 獎勵上限限制，但受各縣市容移總量及接受基地條件管制。']],
+ plan:[['§9 更新地區與更新計畫','未涉及都市計畫變更者，依細部計畫程序（公開展覽、都委會審議）辦理；涉及變更者，依都市計畫法程序辦理，兩者得一併辦理。'],
+  ['§35 事業計畫與都計變更','涉及主要計畫變更者，應先完成主要計畫變更；僅涉及主要計畫局部性修正不違原規劃意旨，或僅涉細部計畫擬定、變更者，事業計畫得先行依 §32 程序發布實施，相關都市計畫再配合辦理。'],
+  ['自行劃定更新單元','各縣市劃定基準多規定：不得位於農業區、保護區等非都市發展用地；不得涉及主要計畫擬定或變更（但書同 §35：局部性修正符合施行細則所定情形，或僅涉細部計畫者除外）。'],
+  ['常見併辦事項','更新單元內公共設施用地依 §51 由共同負擔取得；現有巷道廢止改道依地方自治條例；需調整分區、街廓、道路線型或土管規定者，辦理細部計畫個案變更（都市計畫法 §24、§27），可與事業計畫平行審議。']],
+ draft:[['危老條例修正草案（行政院 115.07.16 通過，送立法院）','刪除申請期限與時程獎勵；捐贈社宅或婚育宅可再加 15%（上限 1.45 倍）；非住宅與 < 500㎡ 基地上限調降；土增稅、契稅減徵 40%。'],
+  ['都更條例修正草案（同上）','設全案管理機構；自主更新獎勵 0.5 倍全額給予；社宅／婚育宅 +0.5 倍（上限 2 倍）；每戶信用保證最高 600 萬元。'],
+  ['都市計畫法臺灣省施行細則 §34-4（115 年 8 月已修正發布）','14 縣市都市更新地區以外，捐建集中留設 ≥ 600㎡ 社宅樓地板，可獲捐建面積 2 倍獎勵，上限 1.8 倍法定容積；六都另由各市自行修正規定。']]
+};
+const UPD=c=>'https://uract.nlma.gov.tw/rule/B?on_rule=1&area='+c;
+const UR6={
+ tp:{name:'臺北市',
+  laws:[['臺北市都市更新自治條例（112.12.18）',TPL('FL003966')],['臺北市容積移轉審查許可自治條例',TPL('FL074357')],['臺北市都市更新法規一覽（法規網）',UPD(1)]],
+  unit:['§12 劃定基準（擇一）：完整計畫街廓；街廓內 ≥ 2,000㎡；臨 2 條以上計畫道路、面積 > 街廓 1/4 且 ≥ 1,000㎡；相鄰已建築完成無法合併、一次更新 ≥ 1,000㎡（≥ 500㎡ 經審議會同意）；跨街廓其中一街廓符合前款。',
+   '自行劃定另須符合「自行劃定更新單元內重建區段之建築物及地區環境狀況評估標準」（109.01.08）指標 2 項以上；捷運出入口 300m 內 1 項即可。',
+   '不受理：保護區、農業區；山坡地（住三且非地質敏感區除外）；適用山坡地開發建築管制地區；空地過大（地面層建築範圍 < 法定建築面積 1/2）。',
+   '核准後 6 個月內報核事業概要或 1 年內報核事業計畫（籌組更新會可延 6 個月，最多 2 次）；同意比率已達 §22 或 §37 者，自劃申請可與事業概要或事業計畫一併辦理（112.12.18 修正 §15）。'],
+  bonus:{note:'臺北市都市更新建築容積獎勵辦法（111.02.24；附表 112.09.18 修正）——依 §65 第 5 項後段地方加碼，以下為重點，額度以附表為準：',
+   rows:[['建築規劃設計','設計原則、雨水貯集 ≥ 2 倍、騎樓／人行空間、綠覆率 1.6 倍以上等，各 1–4%'],['騎樓整修、充電車位 ≥ 3%','騎樓每棟 0.25%；充電車位 1%'],['捐贈都市更新基金','捐贈金額 ÷（公告現值 × 0.7）'],['4、5 層樓 30 年以上無電梯','2%／4%'],['整建住宅更新','可直接適用 §65 上限'],['策略地區 ≥ 1 公頃','獎勵額度 2 倍'],['舊違章（77.08.01 前）','依實測面積']]},
+  tdr:['送出基地：歷史建築所定著土地；私有公共設施保留地（公園、綠地、廣場、道路等）。','接受基地面積 > 1,000㎡；不得位於山坡地、農業區、保護區、河川區、禁止容移地區等。保留地之容積只能移入捷運出入口 800m 內（臨 8m 以上道路）或 0.5 公頃以上公園 500m 內之基地。','捐地移入不得超過當次移入量 50%，其餘以容積代金折繳（3 家估價者查估）。'],
+  tdrShort:'接受基地須 > 1,000㎡；保留地容積限移入捷運 800m 或大型公園周邊；至少 50% 以代金折繳。',
+  unitShort:'完整街廓，或街廓內 ≥ 2,000㎡（臨 2 條路且 ≥ 1,000㎡）；自劃另須環境評估指標 2 項（捷運 300m 內 1 項）。',
+  wl:'危老重建計畫由建管處受理（危老重建專區），可下載重建計畫參考範本與文件檢核表。',
+  tpl:[['都市更新處 下載專區（範本、書表）','https://uro.gov.taipei/News.aspx?n=9CAC69257CFAC70E&sms=1635F69C7777535B','全部'],
+   ['113 年版 事業概要範本（.odt）','https://www-ws.gov.taipei/001/Upload/459/relfile/22615/8540413/fd01d4fb-cb7e-457b-82a9-0fb16a66d5d6.odt','事業概要'],
+   ['113 年版 事業計畫範本（.odt）','https://www-ws.gov.taipei/001/Upload/459/relfile/22615/8540413/126ee8e3-a485-49da-9407-a734aa97c712.odt','事業計畫'],
+   ['113 年版 範本製作及注意事項（.odt）','https://www-ws.gov.taipei/001/Upload/459/relfile/22615/8540413/c93bb08d-b2ad-459a-ba11-504bc5e7718f.odt','事業計畫'],
+   ['權利變換計畫範本（113 年版於下載專區）','https://uro.gov.taipei/News.aspx?n=9CAC69257CFAC70E&sms=1635F69C7777535B','權利變換'],
+   ['自行劃定更新單元申請書表格式（PDF）','https://www-ws.gov.taipei/001/Upload/459/relfile/22611/3491463/6934d9f1-ff60-4c29-bf04-2a8866b465fa.pdf','劃定'],
+   ['自行劃定更新單元核准案件','https://uro.gov.taipei/cp.aspx?n=7828EE05F7E2142F','劃定'],
+   ['都市更新地理資訊查詢','https://gis.uro.taipei/ua_frmEasyQuery.aspx','劃定'],
+   ['建築管理工程處—危老重建（重建計畫參考文件）','https://cmo.gov.taipei/cp.aspx?n=AA9C9FD31F15F27B','危老'],['危老重建計畫審查（建照科）','https://cmo.gov.taipei/cp.aspx?n=BD86021F233DC407','危老']]},
+ nt:{name:'新北市',
+  laws:[['新北市都市更新單元劃定基準（111.09.13）','https://uract.nlma.gov.tw/uploads/rule/B310201-11109.pdf'],['新北市容積移轉移入容積量體評定原則（110.04.06）','https://www.planning.ntpc.gov.tw/userfiles/1090800/files/%E4%BF%AE%E6%AD%A3%E6%96%B0%E5%8C%97%E5%B8%82%E6%94%BF%E5%BA%9C%E8%BE%A6%E7%90%86%E9%83%BD%E5%B8%82%E8%A8%88%E7%95%AB%E5%AE%B9%E7%A9%8D%E7%A7%BB%E8%BD%89%E7%94%B3%E8%AB%8B%E7%A7%BB%E5%85%A5%E5%AE%B9%E7%A9%8D%E9%87%8F%E9%AB%94%E8%A9%95%E5%AE%9A%E5%8E%9F%E5%89%87%28110_4_6%E7%94%9F%E6%95%88%29.pdf'],['新北市都市更新法規一覽（法規網）',UPD(2)]],
+  unit:['區位：不得位於非都市發展用地；不得涉主要計畫擬定或變更（施行細則所定局部性修正、僅涉細部計畫者除外）；不得造成毗鄰土地無法單獨建築（所有權人確不參與並經審議會同意者除外）。',
+   '臨路：臨計畫道路或已指定建築線現有巷道，路寬（含退縮）≥ 8m、臨路總長 ≥ 20m。',
+   '規模（擇一）：完整街廓；臨路且 ≥ 1,500㎡；臨 2 條以上計畫道路且 ≥ 1,000㎡；毗鄰已開發無法合併且 ≥ 1,000㎡（500–1,000㎡ 限特定權屬情形）；≥ 500㎡ 且四樓以上合法建物基地 ≥ 1/2 或原容積 > 基準容積，經審議會同意。已開闢公有道路、公設不計入面積。',
+   '未劃定地區：屋齡 30 年以上建物投影面積 ≥ 1/2（土壤液化高潛勢可放寬 20 年），且附表一指標 2 項以上；車站 300m 內或臨 30m 以上道路者 1 項即可。已劃定地區改檢討建築物投影比率（完整街廓 ≥ 1/4、山坡地 ≥ 1/2、其他 ≥ 1/3）。',
+   '災損、高氯離子、輻射屋、耐震不足有明顯危害者，經市府核准可不受第 5–9 點限制。'],
+  bonus:{note:'新北市以中央「都市更新建築容積獎勵辦法」為準。舊「新北市都市更新建築容積獎勵核算基準」適用 108 年修法前之舊法案件；本次未查到依 §65 第 5 項後段訂定之現行地方容獎辦法，送件前請向都更處確認。',rows:[]},
+  tdr:['依「新北市都市計畫容積移轉許可審查要點」及「移入容積量體評定原則」：可移入量 ＝ 臨路基準量 ＋ 接受基地內部條件積分 ＋ 外部環境改善（≤ 內部條件 1/3）。','位於都更條例劃定之更新地區者，臨路基準量及內部條件得加計 0.3 倍。','110.03 起實施容積移轉折繳代金（雙軌：捐地或代金）。'],
+  tdrShort:'評定制：臨路基準量＋基地內部條件＋外部改善；更新地區可加計 0.3 倍；可折繳代金。',
+  unitShort:'臨 8m 路、臨路 ≥ 20m，且完整街廓或 ≥ 1,500㎡（臨 2 條路 ≥ 1,000㎡）；未劃定地區 30 年以上建物投影 ≥ 1/2，指標 2 項（車站 300m 內 1 項）。',
+  wl:'危老重建計畫向市府申請，書表請至新北市都市更新處網站查詢。',
+  tpl:[['新北市都市更新處','https://www.uro.ntpc.gov.tw/','全部'],
+   ['事業概要計畫書及附件冊範本（110.11 版）','https://www.uro.ntpc.gov.tw/Uploads/PageServiceFileGroup/2023-09/72aabe8d-ef0c-4a46-aaa7-a9d6951ce5d5.pdf','事業概要'],
+   ['都市更新事業計畫書及附件冊範本','https://www.uro.ntpc.gov.tw/archive/file/%E6%96%B0%E5%8C%97%E5%B8%82%E9%83%BD%E5%B8%82%E6%9B%B4%E6%96%B0%E4%BA%8B%E6%A5%AD%E8%A8%88%E7%95%AB%E6%9B%B8%E5%8F%8A%E9%99%84%E4%BB%B6%E5%86%8A%E7%AF%84%E6%9C%AC%E3%80%90108%E5%B9%B41%E6%9C%8830%E6%97%A5%E4%BF%AE%E6%AD%A3%E5%85%AC%E5%B8%83%E4%B9%8B%E9%83%BD%E5%B8%82%E6%9B%B4%E6%96%B0%E6%A2%9D%E4%BE%8B%E7%89%88%E3%80%91%285%29.pdf','事業計畫'],
+   ['權利變換計畫書及附件冊範本（110.11 版）','https://www.uro.ntpc.gov.tw/Uploads/PageServiceFileGroup/2023-09/4e467afb-8bdc-4888-93c8-5f03dae805d1.pdf','權利變換'],
+   ['更新單元劃定檢討表—重建（非於更新地區，115.03）','https://www.uro.ntpc.gov.tw/Uploads/PageServiceFileGroup/2026-03/a23b4ae0-7b22-452d-9c85-f78fc3892a10.odt','劃定'],
+   ['更新單元劃定檢討表—重建（位於更新地區，115.05）','https://www.uro.ntpc.gov.tw/Uploads/PageServiceFileGroup/2026-05/4b5c9a84-0b2b-4650-b304-36299b2d21d8.odt','劃定']]},
+ ty:{name:'桃園市',
+  laws:[['桃園市都市更新單元劃定基準（112.04.24）','https://uract.nlma.gov.tw/uploads/rule/B310404-11204.pdf'],['桃園市都市更新建築容積獎勵辦法（113.04.18）','https://uract.nlma.gov.tw/uploads/rule/B2004188-11304.pdf'],['桃園市都市更新法規一覽（法規網）',UPD(4)]],
+  unit:['規模（擇一）：完整街廓；臨 1 條計畫道路或已指定建築線且寬 8m 之現有巷道、≥ 1,500㎡；臨 2 條以上計畫道路且 ≥ 1,000㎡；相鄰已建築完成無法合併、≥ 1,000㎡ 經審議會通過；跨街廓其中一街廓符合。',
+   '未劃定地區自劃：附表指標 2 項以上；大眾運輸車站及出入口 800m 內 1 項即可。屋齡 30 年以上建物（含 85.08.15 前違建）投影面積 ÷ 單元面積 ≥ 1/2。',
+   '不受理保護區、農業區、山坡地；不得造成相鄰土地無法單獨建築（毗鄰建物 30 年以上須先協調）。',
+   '災損、高氯離子、輻射屋或符合危老 §3 第 1 項第 1 款者，經 4/5 同意可免部分限制；全部整建維護者亦可免。'],
+  bonus:{note:'桃園市都市更新建築容積獎勵辦法（113.04.18）地方加碼項目：',
+   rows:[['§2 高同意比率','人數及面積均 > 9/10 同意、10 人以上、持有 5 年以上者過半：5%'],['§3 沿街步道式開放空間','淨寬 ≥ 2m，係數 1／1.2／1.5；與 §4 合計 ≤ 15%'],['§4 無頂蓋街角廣場','≥ 36㎡、短邊 ≥ 6m，係數 1.2／1.5'],['§5 30 年以上 4 層樓以上無電梯','基準 ≤ 260%：5 層以上 15%、4 層 10%；> 260%：9%、6%'],['§6 30 年以上 3 層以下無電梯','基地 > 單元 1/2：5%'],['§7 產權複雜','（門牌＋地主＋屋主）÷3：25 以上 4%、50 以上 6%、100 以上 8%、150 以上 10%'],['§8 捐贈都發基金','依地價差額估算'],['§9 公告指定社福公益設施','係數 1.5–2'],['§10 跨街廓容積調派（舊建築再利用）','5%–20%']]},
+  tdr:['桃園市已實施容積移轉代金制（捐地、代金或併用），代金以 3 位估價師查估；捷運車站周邊另有增額容積。條文請見桃園市法規一覽。'],
+  tdrShort:'可捐地或折繳代金；接受基地條件依桃園市容移審查規定。',
+  unitShort:'完整街廓，或臨 8m 路 ≥ 1,500㎡（臨 2 條路 ≥ 1,000㎡）；未劃定地區 30 年以上建物投影 ≥ 1/2，指標 2 項（車站 800m 內 1 項）。',
+  wl:'危老重建計畫向市府申請。',
+  tpl:[['桃園市都市更新法規與書表（法規網）',UPD(4),'全部'],['桃園市權利變換共同負擔提列基準（107.06）','https://uract.nlma.gov.tw/uploads/rule/B31041070614200000.pdf','權利變換']],tplNote:'本次未查到桃園市公告之事業計畫、權利變換計畫書統一範本；送件格式請洽市府住宅發展處，章節可參考內政部都市更新作業手冊。'},
+ tc:{name:'臺中市',
+  laws:[['臺中市都市更新自治條例（111.01.20）','https://uract.nlma.gov.tw/uploads/rule/B100801-11101.pdf'],['臺中市都市更新單元劃定基準（114.09.17）','https://uract.nlma.gov.tw/uploads/rule/B310803-11409.pdf'],['臺中市都市更新建築容積獎勵辦法（109.11.03）','https://uract.nlma.gov.tw/uploads/rule/B20081091119500000.pdf'],['臺中市都市更新法規一覽（法規網）',UPD(8)]],
+  unit:['規模依自治條例 §8（完整街廓或一定面積，詳條文）。',
+   '不得位於農業區、保護區；不得涉主要計畫擬定或變更（局部性修正符合都更條例施行細則所定情形、或僅涉細部計畫者除外）。',
+   '重建自劃：單元內應有屋齡 30 年以上或結構評估未達最低等級之合法建物；不得空地過大（既有合法建物基地＋違建建築面積 < 單元 1/3，山坡地 1/2）；並符合附表一狀況之一（每類為指定指標 1 項＋其他指標 2 項）。',
+   '已劃定更新地區內自劃者，不受附表一限制。'],
+  bonus:{note:'臺中市都市更新建築容積獎勵辦法（109.11.03）地方加碼項目（附表另有其他項目，詳原文）；§8 策略地區依 §12 公辦且 ≥ 1 公頃者，額度 2 倍：',
+   rows:[['沿街退縮人行步道','淨寬 4–6m 3%；≥ 6m 5%'],['廣場、街角廣場','200㎡ 起 1%，≥ 500㎡ 5%（基地 < 1,500㎡ 之街角廣場上限 2%）'],['縮減建蔽率','少 10%／15%／20%：1／2／3%'],['基地通風率 SVR','15% 起 2%，≥ 30% 4%（上限 5%）'],['夜間照明、公共藝術、街道家具','審議認定，≤ 2%'],['綠美化','綠化 ≥ 基地 40% 起 1%，上限 8%']]},
+  tdr:['依「臺中市實施都市計畫容積移轉審查許可條件及作業要點」；修正案 114.12.31 經市都委會通過，循法制程序發布中。','都市計畫法臺中市施行細則：獎勵容積上限在更新地區為 1.5 倍法定容積或 0.3 倍＋原容積，其他地區 1.2 倍；容積移轉不計入。'],
+  tdrShort:'依臺中市容移審查許可條件及作業要點（114.12 修正中）。',
+  unitShort:'自治條例 §8 規模；30 年以上或評估未達最低等級建物、不得空地過大（< 1/3），並符合附表一狀況之一。',
+  wl:'危老重建計畫向市府申請。',
+  tpl:[['臺中市政府都市發展局','https://www.ud.taichung.gov.tw/','全部']],tplNote:'本次未查到臺中市公告之計畫書統一範本；容積獎勵自主檢核表等書表請至都發局網站「都市更新」專區。'},
+ tn:{name:'臺南市',
+  laws:[['臺南市都市更新建築容積獎勵辦法（112.04.13）','https://uract.nlma.gov.tw/uploads/rule/B2014187-11204.pdf'],['臺南市都市更新單元劃定基準（105.12.26 版）','https://uract.nlma.gov.tw/uploads/rule/B3114105120100000.pdf'],['臺南市受理提議劃定更新地區作業原則（111.06.14）','https://uract.nlma.gov.tw/uploads/rule/B267-11106.pdf'],['臺南市都市更新法規一覽（法規網）',UPD(14)]],
+  unit:['劃定規模（擇一）：完整街廓；臨已開闢 15m 以上計畫道路、面寬 ≥ 15m 且 ≥ 1,500㎡；臨已開闢 2 條 8m 以上計畫道路且 ≥ 1,000㎡；跨街廓其中一街廓符合。',
+   '上述為 105 年版基準，108 年都更條例修正後可能已修訂，送件前請確認最新版本。',
+   '所有權人可依作業原則提議劃定更新地區（含迅行劃定）。'],
+  bonus:{note:'臺南市都市更新建築容積獎勵辦法（112.04.13）地方加碼項目：',
+   rows:[['§3 捐贈都市發展更新基金','（捐贈金額 × 1.2）÷（二樓以上更新後單價 − 興建成本 − 管銷）'],['§4 開闢或管理維護公共設施','公式計算'],['§4-1 退縮建築','退縮淨寬 6m（距鄰地 3m）10%；4m（距鄰地 2m）8%；不得與都計或綜合設計退縮獎勵重複'],['§5 增設停車空間無償登記市有','公式計算']]},
+  tdr:['依臺南市都市計畫容積移轉相關規定辦理，條文請見法規一覽。'],
+  tdrShort:'依臺南市容積移轉規定辦理。',
+  unitShort:'完整街廓，或臨已開闢 15m 路、面寬 15m 且 ≥ 1,500㎡（臨 2 條 8m 路 ≥ 1,000㎡）（105 版基準）。',
+  wl:'危老重建計畫依「臺南市危險及老舊建築物申請重建計畫作業要點」向都發局申請；結構評估由工務局受理補助。',
+  tpl:[['臺南市受理提議劃定更新地區建議書','https://uract.nlma.gov.tw/uploads/rule/B267-11106-16679014864.pdf','劃定'],['臺南市共同負擔項目及金額審議原則（110.05）','https://uract.nlma.gov.tw/uploads/rule/B254-11005.pdf','權利變換']],tplNote:'本次未查到臺南市公告之計畫書統一範本；送件格式請洽都發局。'},
+ ks:{name:'高雄市',
+  laws:[['高雄市都市更新自治條例（111.10.27）','https://urban-web.kcg.gov.tw/KDA/web_upload/KDA03/KDA0301/20221108100300-7.pdf'],['高雄市未劃定更新地區自行劃定重建更新單元標準（111.11.10）','https://urban-web.kcg.gov.tw/KDA/web_upload/KDA03/KDA0301/20221108100720-7.pdf'],['高雄市政府審查容積移轉申請案件許可要點（113.10.07）','https://urban-web.kcg.gov.tw/KDA/web_upload/KDA03/KDA0301/20241007141042-7.pdf'],['高雄市都市更新法規一覽（法規網）',UPD(15)]],
+  unit:['自治條例 §3 規模（擇一）：完整街廓；臨 1 條計畫道路且 ≥ 1,500㎡；臨 2 條以上計畫道路、臨路長 ≥ 周界 1/4 且 ≥ 1,000㎡；扣除無法合併已建土地後 ≥ 1,000㎡；符合都更條例 §7 且 ≥ 500㎡ 經審議會通過。',
+   '§4 未劃定地區：既有建築面積 ÷ 單元面積 ≥ 原法定建蔽率 1/2；§5 不得位於非都市發展用地。',
+   '自劃重建標準：建物及環境指標 8 項中符合 2 項以上（非防火構造、計畫道路未開闢、耐震不足、停車不足、無昇降設備、低於基本居住水準等）；跨街廓各街廓分別檢討。',
+   '整建維護：至少 1 幢；4–6 層無電梯、20 年以上外牆剝落或違建、耐震初評須補強等擇一。',
+   '單元 ≥ 3,000㎡ 或獎勵＋增量達法定容積 50% 者，須說明對周邊公設、交通及景觀之影響。'],
+  bonus:{note:'高雄市另有「高雄市都市更新建築容積獎勵辦法」（地方加碼，114 年公辦招商文件引用其 §5、§6），本次未取得條文，額度請以原文為準。都市計畫法高雄市施行細則 §24：都更地區累計獎勵上限 1.5 倍法定容積或 0.3 倍＋原容積；其他地區 1.2 倍（增額容積、可移入容積除外）。',rows:[]},
+  tdr:['送出基地：歷史建築土地、提供公共開放空間之可建築土地、私有公共設施保留地（道路、公園、綠地、廣場等）。','接受基地臨已開闢 8m 以上道路、面寬 ≥ 8m、≥ 1,000㎡。上限：捷運／臺鐵捷運化車站 400m 內或面臨 10 公頃以上公園 30%（依路寬 20／25／30%）；800m 內 15%（10／12／15%）；其他住商區 10%。','代金 ＝ 移入後與移入前接受基地價格差；3 家估價、公會協審取中位數。','累計容積 > 900% 須提都設會；地下室開挖率 ≤ 80%。'],
+  tdrShort:'依區位 10–30%（捷運站 400m 內最高 30%，依臨路寬度分級）；代金以估價差額計。',
+  unitShort:'完整街廓，或臨路 ≥ 1,500㎡（臨 2 條路 ≥ 1,000㎡）；未劃定地區既有建築面積 ≥ 法定建蔽率 1/2，指標 2 項以上。',
+  wl:'危老重建計畫向市府申請。',
+  tpl:[['高雄市都市更新建築物先行拆除證明申請書','https://urban-web.kcg.gov.tw/KDA/web_upload/KDA03/KDA0303/20200817141322-7.pdf','其他'],['高雄市共同負擔項目及費用提列總表（109.12）','https://uract.nlma.gov.tw/uploads/rule/B31151091216900000.pdf','權利變換']],tplNote:'本次未查到高雄市公告之計畫書統一範本；送件格式請洽都發局。'}
+};
+const UR_OTHER={unit:['依各縣市「都市更新單元劃定基準」（請至法規網查該縣市）。','未劃定地區自行劃定須符合都更條例 §6 第 1–3、6 款情形，並取得 4/5 同意。'],
+ note:'都市計畫法臺灣省施行細則適用之 14 縣市，以中央容獎辦法為主，部分縣市另訂地方獎勵。115 年 8 月已修正發布 §34-4：都更地區以外捐建社宅可獲獎勵（見修法動態）。',
+ tpl:[['都市更新法規網—各縣市法規','https://uract.nlma.gov.tw/rule/B','全部'],['都市更新入口網（作業手冊、書表）','https://twur.nlma.gov.tw/','全部']]};
+const TPLK=['事業概要','事業計畫','權利變換','劃定','危老','全部','其他'];
+function urTable(head,rows){return `<div class="scroll"><table class="sum"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+const urLinks=L=>`<div class="actions">${L.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div>`;
+const urLaw=L=>`<ul class="urul">${L.map(([n,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>`;
+const urList=L=>`<ul class="urul">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+function urBlock(z,r){
+ const lk=landType(z).k;if(lk=='國家公園')return `<div class="sec"><h2>都市更新／危老</h2><p class="small" style="margin:0">國家公園土地，依國家公園計畫管制，不適用都市更新條例及危老條例。</p></div>`;
+ if(z.urban===false||lk=='非都市土地')return `<div class="sec"><h2>都市更新／危老</h2><p class="small" style="margin:0">非都市土地，不適用都市更新條例及危老條例（兩者限都市計畫範圍）。</p></div>`;
+ if(!z.main)return '';
+ const L=UR6[C];const go=sel=>`<div class="actions"><button type="button" class="pri" data-sel="${sel}">套用這些程序，看法令與流程</button></div>`;
+ if(/用地$/.test(z.main))return `<div class="sec"><h2>都市更新／危老</h2><p style="margin:0">公共設施用地：未開闢之私有保留地可作為<b>容積移轉送出基地</b>；位於更新單元內者，依都更條例 §51 由共同負擔取得並登記公有。</p>${go('c135')}</div>`;
+ const F0=z.far?r[1]*z.far/100:null;
+ const rows=[];
+ if(F0){rows.push(['都更容積上限',`${fmt(F0*1.5,1)} ㎡（基準 ${fmt(F0,1)} ㎡ × 1.5）`]);rows.push(['危老容積上限',`${fmt(F0*1.3,1)} ㎡（× 1.3；或原容積 × 1.15）`]);rows.push(['容積移轉（中央通案）',`接受基地上限 ${fmt(F0*0.3,1)} ㎡（30%；更新地區 40%）`])}
+ rows.push(['時程獎勵（現行）','已劃定更新地區 5%、未劃定自劃 3.5%（至約 118.05）']);
+ if(L){rows.push(['自劃更新單元門檻',L.unitShort]);rows.push([L.name+'容積移轉',L.tdrShort])}
+ else rows.push(['自劃更新單元門檻','依本縣市都市更新單元劃定基準；未劃定地區須 4/5 同意。']);
+ return `<div class="sec"><h2>都市更新／危老</h2><dl class="kv">${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><p class="small">上限為單筆粗估，實際以更新單元全部基準容積、原建築容積及各縣市施行細則累計上限計算。</p>${go('c402,c412')}</div>`}
+
+// ===== 案件分類（115.12 整理；通案程序，以主管機關規定為準）=====
+// sc：U 限都市土地／N 限非都市土地／B 都市與非都市／R 都市土地既有建物
+// k：plan 政府計畫作業、chg 土地使用變更、dev 實質開發、bldg 含建築
+const CAT=[[1,'都市計畫類','限定都市土地'],[2,'國土計畫與非都市土地類','限定非都市土地｜2031 年前區域計畫法與國土計畫法雙軌'],[3,'特定園區與整體開發類','跨都市與非都市'],[4,'都市更新與老屋重建類','限定都市土地既有建物']];
+const CASES=[
+// ---- 第一類 ----
+{id:'c101',c:1,g:'計畫通盤與結構檢討',n:'一般通盤檢討',sc:'U',k:['plan','up'],law:'都市計畫法 §26；都市計畫定期通盤檢討實施辦法',ag:'擬定：直轄市、縣（市）政府或鄉（鎮、市）公所',rv:'主要計畫：地方都委會 → 內政部都委會（內政部核定）；細部計畫：都委會審議，直轄市、縣（市）政府核定（§23）',st:['公告徵求意見 30 日','基本調查、研擬計畫草案','公開展覽 30 日並舉辦說明會（§19）','地方都委會審議（主要計畫再報內政部都委會）','核定、發布實施','樁位測定與公告'],tip:'每 3 年內或 5 年內至少通盤檢討一次；涉及分區變更者可要求回饋或捐贈。'},
+{id:'c102',c:1,g:'計畫通盤與結構檢討',n:'公設解編與土管專案通盤檢討',sc:'U',k:['plan','up'],law:'都市計畫法 §26；都市計畫公共設施保留地檢討變更作業原則；通盤檢討實施辦法',ag:'擬定：直轄市、縣（市）政府',rv:'同一般通盤檢討',st:['全面清查公共設施保留地需求與取得可行性','研擬解編、調整或維持方案（解編多附回饋或整體開發條件）','公開展覽 30 日、說明會','都委會審議、核定','發布實施'],tip:'以專案方式辦理之通盤檢討；解編為可建築用地者，常需辦理出流管制規劃書。'},
+{id:'c103',c:1,g:'計畫通盤與結構檢討',n:'主細計拆離',sc:'U',k:['plan'],law:'都市計畫法 §15、§22；通盤檢討實施辦法',ag:'擬定：直轄市、縣（市）政府',rv:'主要計畫：內政部核定；細部計畫：直轄市、縣（市）核定',st:['檢視主要計畫書中屬細部計畫層級之內容（土管、細部公設）','分別擬定主要計畫與細部計畫書圖','公開展覽 30 日','主要計畫報內政部都委會、細部計畫提地方都委會','分別核定、發布實施'],tip:'多配合通盤檢討分階段辦理。'},
+{id:'c104',c:1,g:'計畫通盤與結構檢討',n:'書圖重製',sc:'U',k:['plan'],law:'都市計畫法 §26；通盤檢討實施辦法；都市計畫樁測定及管理辦法',ag:'擬定：直轄市、縣（市）政府',rv:'都委會審議；內政部或地方核定',st:['新測地形圖、套繪地籍與樁位','比對原計畫圖並研擬疑義處理原則','公開展覽 30 日','都委會審議疑義案件','核定、發布實施新計畫圖'],tip:'通常併同通盤檢討辦理，重製後以新圖為準。'},
+{id:'c105',c:1,g:'計畫通盤與結構檢討',n:'計畫整併',sc:'U',k:['plan'],law:'都市計畫法 §26、§27',ag:'擬定：直轄市、縣（市）政府',rv:'地方都委會 → 內政部都委會',st:['評估相鄰計畫區整併必要性','整合計畫年期、人口、土管與公共設施','公開展覽 30 日','都委會審議、核定','發布實施'],tip:'多於通盤檢討時一併辦理。'},
+{id:'c111',c:1,g:'個案與新訂變更',n:'個案變更（主要計畫）',sc:'U',k:['chg','up'],law:'都市計畫法 §27 第 1 項（①重大事變遭受損壞 ②避免重大災害 ③適應國防或經濟發展需要 ④配合中央或地方興建之重大設施）；§27-1 回饋捐贈；細部計畫個案變更 §24',ag:'擬定：直轄市、縣（市）政府；民間可依 §24 申請細部計畫變更',rv:'主要計畫：地方都委會 → 內政部都委會，內政部核定；細部計畫：地方都委會審議，直轄市、縣（市）政府核定（§23）',st:['確認符合 §27 各款或 §24 申請要件','研擬變更計畫書（含回饋、捐贈、開發方式）','公開展覽 30 日、說明會','都委會審議','簽訂協議書、完成回饋或捐贈','核定、發布實施'],tip:'涉及主要計畫者依 §27；單純細部計畫依 §24。'},
+{id:'c112',c:1,g:'個案與新訂變更',n:'上級逕為變更',sc:'U',k:['plan','up'],law:'都市計畫法 §27 第 2 項',ag:'內政部或縣（市）政府',rv:'該級都委會',st:['原擬定機關未於限期內辦理','上級機關逕為擬定變更草案','公開展覽 30 日','都委會審議、核定','發布實施'],tip:'上級指定限期變更而未辦理時採用。'},
+{id:'c113',c:1,g:'個案與新訂變更',n:'新訂或擴大都市計畫',sc:'B',k:['plan','chg','up'],law:'都市計畫法 §10–§13；新訂或擴大都市計畫執行要點；國土計畫法（城鄉發展地區第 2 類之 3）',ag:'擬定：直轄市、縣（市）政府（特定區計畫可由內政部）',rv:'地方都委會 → 內政部都委會，內政部核定',st:['確認位於國土計畫城鄉發展地區第 2 類之 3 或成長管理指導範圍','可行性評估、財務計畫','擬定計畫書圖','公開展覽 30 日、說明會','地方及內政部都委會審議','區段徵收計畫（或市地重劃計畫書）先經審核通過','核定、發布實施','辦理區段徵收或市地重劃開發'],tip:'基地多為非都市土地，雖列本類仍開放非都市土地選擇。'},
+{id:'c114',c:1,g:'個案與新訂變更',n:'都市計畫撤銷／廢止',sc:'U',k:['plan'],law:'都市計畫法 §27 變更程序；國土計畫法功能分區',ag:'擬定：直轄市、縣（市）政府',rv:'地方都委會 → 內政部都委會',st:['評估計畫區發展現況與廢止必要性','研擬廢止後之國土功能分區及管制','公開展覽 30 日','都委會審議、核定','發布實施，回歸國土計畫管制'],tip:'廢止後依國土功能分區管制。'},
+{id:'c121',c:1,g:'細部計畫作業',n:'細部計畫擬定／變更（含土管要點與都設準則）',sc:'U',k:['chg','up'],law:'都市計畫法 §17、§22、§23、§24',ag:'擬定：直轄市、縣（市）政府；土地權利關係人可依 §24 自行擬定或變更',rv:'直轄市、縣（市）都委會審議，直轄市、縣（市）政府核定（§23；內政部擬定者由內政部核定）',st:['擬具細部計畫書圖（土地使用分區管制要點、都市設計準則、事業及財務計畫）','公開展覽 30 日','地方都委會審議','核定、發布實施'],tip:'§24 民間申請需符合主要計畫，並取得一定比例土地所有權人同意（依地方規定）。'},
+{id:'c122',c:1,g:'細部計畫作業',n:'附帶條件解除',sc:'U',k:['chg'],law:'原都市計畫書所載附帶條件；都市計畫法 §24、§27',ag:'直轄市、縣（市）政府',rv:'依附帶條件內容：主管機關認定或提都委會',st:['檢視計畫書附帶條件內容（整體開發、捐贈、回饋等）','履行條件：簽訂協議書、捐贈土地或代金、擬定細部計畫','主管機關審查認定（必要時提都委會）','公告解除或核發證明'],tip:'未履行附帶條件前，通常不得依新分區申請建築。'},
+{id:'c131',c:1,g:'特許與管理申請',n:'都市計畫容積移轉',sc:'U',k:['bldg'],law:'都市計畫法 §83-1；都市計畫容積移轉實施辦法；各縣市審查許可規定',ag:'直轄市、縣（市）政府（都市發展局）',rv:'容移審查或都市設計審議（依縣市規定）',st:['確認接受基地條件與可移入量','取得送出基地（或申請折繳代金查估）','申請容積移轉許可（審議）','送出基地捐贈登記或繳納代金','核發許可證明，併建照申請'],tip:'接受基地通案上限為基準容積 30%（更新地區等 40%）。公共設施保留地、古蹟等屬送出基地，請改選「容積移轉（送出基地）」。'},
+{id:'c135',c:1,g:'特許與管理申請',n:'容積移轉（送出基地）',sc:'U',k:['plan'],law:'都市計畫法 §83-1；都市計畫容積移轉實施辦法 §6',ag:'直轄市、縣（市）政府（都市發展局）',rv:'併接受基地容積移轉審查',st:['確認屬實施辦法 §6 送出基地類型（公共設施保留地、古蹟等應予保存建築）','估算可移出容積（以送出、接受基地公告土地現值換算）','與接受基地所有權人協議價購或贈與','併接受基地申請容積移轉許可','公共設施保留地捐贈登記為公有'],tip:'公共設施保留地移出容積後，土地須無償捐贈登記為公有；古蹟等以保存維護為條件。'},
+{id:'c132',c:1,g:'特許與管理申請',n:'公共設施用地多目標使用',sc:'U',k:['bldg'],law:'都市計畫法 §30；都市計畫公共設施用地多目標使用辦法',ag:'直轄市、縣（市）政府；目的事業主管機關',rv:'多目標使用審查（必要時都市設計審議、交評）',st:['確認公共設施用地類別與准許項目（辦法附表）','檢討主體設施與附屬設施比例、退縮、停車','向主管機關申請核准','核准後申請建照'],tip:'限公共設施用地。'},
+{id:'c133',c:1,g:'特許與管理申請',n:'保護區／農業區特定設施核准使用',sc:'U',k:['bldg'],law:'都市計畫法臺灣省施行細則 §27（保護區）、§29（農業區）；直轄市各自施行細則',ag:'直轄市、縣（市）政府（都發或農業單位）',rv:'目的事業主管機關會審；山坡地另需水保',st:['確認設施屬細則准許項目及規模限制','檢具計畫書申請核准（必要時會勘）','核准後申請建照或雜照'],tip:'限都市計畫保護區、農業區。'},
+{id:'c134',c:1,g:'特許與管理申請',n:'土地使用分區認定與樁位管理',sc:'U',k:['plan'],law:'都市計畫法 §23；都市計畫樁測定及管理辦法',ag:'直轄市、縣（市）政府（都發、地政）',rv:'樁位疑義：提都委會或專案小組',st:['申請土地使用分區證明或樁位成果','如有疑義：會勘、檢討樁位','疑義處理（必要時提都委會）','公告更正樁位、辦理逕為分割'],tip:'分區證明是建照、交易常用文件。'},
+// ---- 第二類 ----
+{id:'c201',c:2,g:'民間開發與用地變更',n:'開發許可（分區變更）→ 國土使用許可',sc:'N',k:['chg','dev'],law:'區域計畫法 §15-1、§15-2；非都市土地使用管制規則 §11；非都市土地開發審議作業規範',ag:'受理：直轄市、縣（市）政府；許可：內政部（或委辦縣市）',rv:'區域計畫委員會',st:['興辦事業計畫（目的事業主管機關同意）','先期作業：水保規劃書、出流管制規劃書、環評','研提開發計畫書圖，縣市受理查核','區域計畫委員會審議','許可，繳交開發影響費與回饋','辦理分區變更、使用地編定','申請雜照、建照'],tip:'§11 規模：社區 50 戶或 1 公頃以上；工業 10 公頃（依產創條例 5 公頃）以上；遊憩 5 公頃以上；學校、高爾夫球場 10 公頃以上；公墓 5 公頃、其他殯葬 2 公頃以上；其他 2 公頃以上。',
+ dual:{r:'區域計畫法開發許可：達 §11 規模應辦理使用分區變更，經區域計畫委員會審議。',k:'國土計畫法 §24–§30 使用許可：應經申請同意使用項目達一定規模（國保及農業發展地區第 1–3 類 2 公頃、農 4 3 公頃、城鄉發展地區 5 公頃），經國土計畫審議會審議，繳交國土保育費、影響費。一定規模認定標準（114.05.01 訂定）尚未施行，施行日期由內政部另定。'}},
+{id:'c202',c:2,g:'民間開發與用地變更',n:'興辦事業計畫／變更編定 → 應經申請同意',sc:'N',k:['chg','dev'],law:'非都市土地使用管制規則 §28 起；非都市土地變更編定執行要點',ag:'興辦事業計畫：目的事業主管機關；變更編定：直轄市、縣（市）政府（地政）',rv:'會審：農業、水保、環保等機關',st:['向目的事業主管機關申請興辦事業計畫核准','農業用地變更使用同意、繳交回饋金','水保計畫或簡易水保、環評（如需）','申請使用地變更編定','申請建照'],tip:'未達 §11 開發許可規模者，以變更編定方式辦理。',
+ dual:{r:'區域計畫法：依核准之興辦事業計畫辦理使用地變更編定。',k:'國土計畫法：依國土計畫土地使用管制規則，屬「應經申請同意」使用項目者向直轄市、縣（市）政府申請同意；未達使用許可規模者適用。'}},
+{id:'c203',c:2,g:'民間開發與用地變更',n:'丁種建築用地毗連擴展',sc:'N',k:['chg','dev'],law:'產業創新條例 §65 及相關辦法',ag:'直轄市、縣（市）工業主管機關／經濟部',rv:'工業主管機關審查；地政辦理變更編定',st:['擬具擴展計畫（擴展原因、面積、用地配置）','工業主管機關核定','繳交回饋或捐贈','毗連土地變更編定為丁種建築用地','申請建照'],tip:'擴展面積、比例與用途依產創條例及其辦法限制，送件前請確認。',
+ dual:{r:'產業創新條例毗連擴展，搭配非都市土地變更編定。',k:'國土功能分區公告後，依功能分區（多為城鄉或農業發展地區）之應經申請同意或使用許可規定辦理。'}},
+{id:'c211',c:2,g:'上位規劃與圖籍作業',n:'各級國土計畫擬訂與通盤檢討',sc:'N',k:['plan'],law:'國土計畫法 §8–§15',ag:'全國：內政部；直轄市、縣（市）：地方政府',rv:'國土計畫審議會（§7）',st:['擬訂計畫草案','公開展覽 30 日、公聽會','地方國土審議會 → 內政部國土審議會','核定、公告實施'],tip:'全國國土計畫 10 年、直轄市縣（市）國土計畫 5 年通盤檢討（§15）。',dual:{r:'全國區域計畫、直轄市縣（市）區域計畫仍為現行非都市土地管制依據。',k:'國土計畫取代區域計畫；功能分區圖公告後區域計畫法停止適用。'}},
+{id:'c212',c:2,g:'上位規劃與圖籍作業',n:'國土計畫適時檢討變更',sc:'N',k:['plan'],law:'國土計畫法 §15 第 3 項',ag:'原擬訂機關',rv:'國土計畫審議會',st:['確認符合重大災害、重大建設、政策變更等情形','研擬變更內容','公開展覽、公聽會','審議、核定公告'],tip:'不受通盤檢討年限限制。',dual:{r:'區域計畫亦有適時檢討機制（區域計畫法 §13）。',k:'國土計畫法 §15 第 3 項。'}},
+{id:'c213',c:2,g:'上位規劃與圖籍作業',n:'鄉村地區整體規劃',sc:'N',k:['plan'],law:'全國國土計畫；直轄市、縣（市）國土計畫',ag:'直轄市、縣（市）政府',rv:'國土計畫審議會（納入國土計畫）',st:['盤點鄉村地區問題與需求','研擬空間發展、公共設施、功能分區調整構想','民眾參與','納入國土計畫檢討或功能分區調整'],tip:'結果透過國土計畫或功能分區圖落實。',dual:{r:'區域計畫無對應制度，鄉村區依使用地管制。',k:'國土計畫指導，可調整為農 4、城 2-1 等分類。'}},
+{id:'c214',c:2,g:'上位規劃與圖籍作業',n:'都會區域與特定區域計畫（含原住民族特定區域計畫）',sc:'N',k:['plan'],law:'國土計畫法 §8、§11',ag:'內政部（原住民族特定區域計畫會同原住民族委員會）',rv:'內政部國土計畫審議會',st:['界定計畫範圍與課題','擬訂計畫（原住民族特定區域計畫須與部落諮商）','公開展覽、公聽會','審議、核定公告'],tip:'特定區域計畫可另訂土地使用管制。',dual:{r:'區域計畫法下無原住民族特定區域計畫。',k:'國土計畫法 §8 第 4 項等。'}},
+{id:'c215',c:2,g:'上位規劃與圖籍作業',n:'國土功能分區圖繪製調整與城鄉發展地區第 2 類之 3 劃設',sc:'N',k:['plan'],law:'國土計畫法 §20–§22、§45',ag:'直轄市、縣（市）政府擬定；內政部核定',rv:'地方及內政部國土計畫審議會',st:['依國土計畫劃設條件繪製功能分區圖','公開展覽、說明會','審議、核定','公告（應於 120 年 4 月 30 日前）'],tip:'城 2-3 為未來發展地區，後續循新訂擴大都市計畫或使用許可開發。',dual:{r:'公告前仍依非都市土地使用分區及編定管制。',k:'公告後依功能分區及分類管制。'}},
+{id:'c216',c:2,g:'上位規劃與圖籍作業',n:'地方土地使用管制規則',sc:'N',k:['plan'],law:'國土計畫法 §23',ag:'中央訂定通案規則；直轄市、縣（市）得因地制宜另訂',rv:'內政部核定',st:['研擬地方管制規則草案','預告、徵詢意見','報內政部核定','發布施行'],tip:'',dual:{r:'非都市土地使用管制規則（區域計畫法 §15）。',k:'國土計畫土地使用管制規則及地方規則。'}},
+{id:'c217',c:2,g:'上位規劃與圖籍作業',n:'國土復育促進地區與復育計畫',sc:'N',k:['plan'],law:'國土計畫法 §35–§37',ag:'劃定：目的事業主管機關或地方政府；擬定復育計畫',rv:'國土計畫審議會',st:['評估劃定條件（土石流高潛勢、嚴重地層下陷、生態劣化等）','劃定國土復育促進地區','擬定復育計畫','核定公告、執行'],tip:'',dual:{r:'無對應制度。',k:'國土計畫法新制。'}},
+{id:'c218',c:2,g:'上位規劃與圖籍作業',n:'部門計畫先期規劃徵詢',sc:'B',k:['plan'],law:'國土計畫法 §17',ag:'目的事業主管機關',rv:'同級國土計畫主管機關提供意見',st:['部門計畫先期規劃','徵詢同級主管機關意見','納入意見後報核'],tip:'性質重要且一定規模以上之部門計畫適用。',dual:{r:'區域性部門計畫指導。',k:'國土計畫法 §17。'}},
+// ---- 第三類 ----
+{id:'c331',c:3,g:'一般建築開發',n:'一般建築開發（建造執照）',sc:'B',k:['bldg','dev'],law:'建築法 §25、§28、§34；建築技術規則；土地使用分區管制規定',ag:'直轄市、縣（市）政府建管機關',rv:'建管機關審查；依規模另需都市設計審議、環評、交評、出流管制、結構外審',st:['確認土管：建蔽率、容積率、退縮、停車與高度管制','依規模辦理都市設計審議、環評、交評、出流管制等先期審查','申請建造執照（含結構外審）'],tip:'純建築開發不涉變更時選這項；填樓層、高度或樓地板後會判斷環評（高樓 120m）、交評、出流等。'},
+{id:'c301',c:3,g:'產業與特殊園區',n:'產業園區',sc:'B',k:['chg','dev','park'],law:'產業創新條例 §33 起',ag:'核定：經濟部或直轄市、縣（市）政府',rv:'區域計畫委員會或都委會（土地變更）、環評',st:['可行性規劃、選址','環評、水保、出流管制等先期作業（含農業用地者另辦農地變更同意）','土地使用變更（都計變更或非都分區變更）','設置核定公告','開發、出售或出租'],tip:'都市計畫地區辦理都計變更；非都市土地變更為工業區。'},
+{id:'c302',c:3,g:'產業與特殊園區',n:'科學園區',sc:'B',k:['chg','dev','park'],law:'科學園區設置管理條例',ag:'國家科學及技術委員會',rv:'行政院核定；環評、土地變更審議',st:['可行性評估','報行政院核定設置','環評與土地變更','用地取得、開發'],tip:''},
+{id:'c303',c:3,g:'產業與特殊園區',n:'科技產業園區',sc:'B',k:['chg','dev','park'],law:'科技產業園區設置管理條例',ag:'經濟部（產業園區管理局）',rv:'行政院核定；環評、土地變更審議',st:['可行性評估','核定設置','環評與土地變更','開發'],tip:'原加工出口區。'},
+{id:'c304',c:3,g:'產業與特殊園區',n:'農業科技園區',sc:'B',k:['chg','dev','park'],law:'農業科技園區設置管理條例',ag:'農業部',rv:'行政院核定；環評、土地變更審議',st:['可行性評估','核定設置','環評與土地變更','開發'],tip:''},
+{id:'c305',c:3,g:'產業與特殊園區',n:'自由貿易港區',sc:'B',k:['chg','dev'],law:'自由貿易港區設置管理條例',ag:'交通部、經濟部（依港區類型）',rv:'行政院核定',st:['申請設置','核定','土地使用配合（都計或非都）','營運'],tip:'多位於既有港區或機場範圍。'},
+{id:'c306',c:3,g:'產業與特殊園區',n:'文化創意產業園區',sc:'B',k:['chg','dev'],law:'文化創意產業發展法',ag:'文化部或地方政府',rv:'土地使用變更審議、文資審議（如涉古蹟歷建）',st:['規劃','土地使用配合','開發或委外營運'],tip:'常結合歷史建築再利用。'},
+{id:'c311',c:3,g:'整體開發與用地取得',n:'市地重劃（公辦／自辦／跨區）',sc:'U',k:['chg','dev','redev'],law:'平均地權條例 §56–§60-3；市地重劃實施辦法；獎勵土地所有權人辦理市地重劃辦法',ag:'直轄市、縣（市）政府（地政）；自辦由重劃會',rv:'重劃計畫書核定；環評於細部計畫核定前',st:['勘選重劃區（配合都市計畫，跨區重劃需計畫指定）','擬定重劃計畫書（自辦：籌組重劃會並取得過半土地所有權人及面積同意）','公告 30 日、處理異議','工程施工、計算負擔','土地分配、公告','地籍整理、交接'],tip:'環評認定標準 §25：市地重劃應於細部計畫核定前辦理環評（已完成公設或整地者可免）。'},
+{id:'c312',c:3,g:'整體開發與用地取得',n:'區段徵收',sc:'B',k:['chg','dev','redev'],law:'土地徵收條例 §4、第五章；區段徵收實施辦法',ag:'需用土地機關／直轄市、縣（市）政府',rv:'內政部土地徵收審議小組',st:['可行性評估、公聽會','報內政部核准','公告徵收、補償','申請抵價地','工程與土地分配','地籍整理、標售標租'],tip:'抵價地總面積以徵收總面積 50% 為原則，不得少於 40%。'},
+{id:'c313',c:3,g:'整體開發與用地取得',n:'一般土地徵收計畫',sc:'B',k:['dev'],law:'土地徵收條例 §3、§10、§13',ag:'需用土地機關',rv:'內政部土地徵收審議小組',st:['興辦事業計畫核准','舉行公聽會（§10）、協議價購','擬具徵收計畫書報內政部','核准、公告 30 日','發放補償'],tip:''},
+{id:'c321',c:3,g:'公私協力開發',n:'BOT／ROT／OT 促參案件',sc:'B',k:['dev','bldg'],law:'促進民間參與公共建設法 §8',ag:'主辦機關（中央或地方）',rv:'甄審委員會；土地使用與建管依各該法令',st:['可行性評估、先期規劃','公告招商','甄審、議約、簽約','興建（BOT）或整建（ROT）','營運、移轉'],tip:''},
+{id:'c322',c:3,g:'公私協力開發',n:'捷運聯合開發',sc:'B',k:['dev','bldg'],law:'大眾捷運法 §7；大眾捷運系統土地聯合開發辦法',ag:'捷運主管機關',rv:'聯合開發審議；都市計畫（劃定聯合開發區）',st:['劃定聯合開發用地（都市計畫）','公告徵求投資人','甄選、簽約','建照、施工','分配產權'],tip:''},
+{id:'c323',c:3,g:'公私協力開發',n:'設定地上權開發',sc:'B',k:['dev','bldg'],law:'國有財產法 §47 等；地方公有財產管理自治條例',ag:'財產管理機關',rv:'招標評審；建管依各該法令',st:['評估、公告招標','決標、簽約設定地上權','規劃設計、建照','興建營運','期滿返還'],tip:''},
+// ---- 第四類 ----
+{id:'c401',c:4,g:'更新範圍劃定',n:'政府劃定更新地區與訂定都市更新計畫',sc:'R',k:['plan'],law:'都市更新條例 §5–§9',ag:'直轄市、縣（市）政府',rv:'都委會（依細部計畫程序；涉都計變更依都市計畫法）',st:['評估劃定（§6 條件、§7 迅行、§8 策略性）','擬定都市更新計畫','公開展覽 30 日','都委會審議','核定、公告'],tip:'未涉都計變更依細部計畫程序；涉及者依都市計畫法一併辦理。'},
+{id:'c402',c:4,g:'更新範圍劃定',n:'民間自行劃定更新單元',sc:'R',k:['plan'],law:'都市更新條例 §23；各縣市更新單元劃定基準',ag:'直轄市、縣（市）政府',rv:'都更審議會',st:['檢討劃定基準（規模、臨路、環境指標）','召開說明會、鄰地協調','申請劃定','審議核准','期限內報核事業概要或事業計畫'],tip:'未劃定地區自劃，事業計畫需 4/5 同意。'},
+{id:'c411',c:4,g:'都更重建審議',n:'都市更新事業概要',sc:'R',k:['plan'],law:'都市更新條例 §22',ag:'直轄市、縣（市）政府',rv:'都更審議會',st:['召開公聽會','取得人數、面積均 > 1/2 同意','申請核准'],tip:'已達事業計畫同意比率者可免。'},
+{id:'c412',c:4,g:'都更重建審議',n:'都市更新事業計畫',sc:'R',k:['bldg','redev'],law:'都市更新條例 §32、§36、§37；都市更新建築容積獎勵辦法',ag:'直轄市、縣（市）政府',rv:'都更審議會（多併都市設計審議）',st:['取得 §37 同意比率','報核前舉辦公聽會（§32）','報核','公開展覽 30 日、公聽會','幹事會、專案小組','有爭議者舉行聽證（§33）','審議會審議','核定發布'],tip:'容積上限 1.5 倍基準容積。'},
+{id:'c413',c:4,g:'都更重建審議',n:'權利變換計畫',sc:'R',k:['bldg','redev'],law:'都市更新條例 §48 起；都市更新權利變換實施辦法',ag:'直轄市、縣（市）政府',rv:'都更審議會',st:['選任專業估價者','擬定權利變換計畫（可事權併送）','公開展覽 30 日','審議、核定','拆遷、施工、分配、登記'],tip:''},
+{id:'c414',c:4,g:'都更重建審議',n:'協議合建',sc:'R',k:['bldg','redev'],law:'都市更新條例 §44',ag:'直轄市、縣（市）政府',rv:'都更審議會',st:['與所有權人簽訂合建契約','未達全體同意者：土地及樓地板面積均 > 4/5 同意','不願參與者以權利變換處理','事業計畫審議核定'],tip:''},
+{id:'c421',c:4,g:'其他重建與整維',n:'都市更新整建維護計畫',sc:'R',k:['plan'],law:'都市更新條例；各縣市整建維護補助辦法',ag:'直轄市、縣（市）政府',rv:'都更審議會（依規模）',st:['申請補助（規劃設計、實施經費）','擬定整建維護事業計畫','審議核定','施工、驗收'],tip:'外牆、耐震補強、增設電梯等。'},
+{id:'c422',c:4,g:'其他重建與整維',n:'危老重建計畫',sc:'R',k:['bldg'],law:'都市危險及老舊建築物加速重建條例；危老容積獎勵辦法',ag:'直轄市、縣（市）政府',rv:'書面審查（多數縣市無審議會）',st:['結構安全性能評估（或危險認定）','取得 100% 同意','擬具重建計畫申請（期限 116.05.31）','核准、繳保證金','申請建照'],tip:'容積上限 1.3 倍基準容積或 1.15 倍原容積。'}
+];
+const INDIG=['烏來區','復興區','尖石鄉','五峰鄉','泰安鄉','和平區','信義鄉','仁愛鄉','阿里山鄉','那瑪夏區','桃源區','茂林區','三地門鄉','霧臺鄉','瑪家鄉','泰武鄉','來義鄉','春日鄉','獅子鄉','牡丹鄉','大同鄉','南澳鄉','秀林鄉','萬榮鄉','卓溪鄉','海端鄉','延平鄉','金峰鄉','達仁鄉','蘭嶼鄉','關西鎮','南庄鄉','獅潭鄉','魚池鄉','滿州鄉','花蓮市','光復鄉','瑞穗鄉','豐濱鄉','吉安鄉','壽豐鄉','鳳林鎮','玉里鎮','新城鄉','富里鄉','臺東市','成功鎮','關山鎮','卑南鄉','大武鄉','太麻里鄉','東河鄉','長濱鄉','鹿野鄉','池上鄉'];
+const USES=[['res','住宅（集合住宅、社區）',2],['com','商業／辦公',1],['hotel','旅館',3],['med','醫院／護理／長照',3],['edu','學校／文教',4],['ind','工廠／產業園區',4],['rec','遊憩設施',3],['fun','殯葬設施',3],['pub','公共設施／其他',3]];
+let SITE=null;
+const T5G=['環境與水土農林','特定敏感區專法','交通景觀與人文','後端建管與性能審查'];
+const PLANONLY=['c101','c102','c103','c104','c105'];
+function caseOK(c,s){const pm=!!(s&&s.plan),po=PLANONLY.includes(c.id);if(pm)return po||c.id=='c113'?[true,'']:[false,'選了都市計畫區時僅分析計畫層級作業'];if(po)return [false,'請先在上方選擇都市計畫區'];if(!s)return [true,''];const u=s.urban,n=s.non;
+ const Z=s.zones||[];const isPub=z=>/用地$/.test(z)||/古蹟|保存/.test(z);
+ if(c.id=='c131'&&Z.length&&Z.every(z=>/農業區|保護區|河川|行水|風景區/.test(z)))return [false,'農業區、保護區、河川區等不得作為接受基地'];
+ if(c.id=='c131'&&Z.length&&Z.every(isPub))return [false,'公共設施保留地屬送出基地，請改選「容積移轉（送出基地）」'];
+ if(c.id=='c135'&&!Z.some(isPub))return [false,'限公共設施保留地、古蹟等送出基地'];
+ if(c.c==2&&!n)return [false,'限非都市土地'];
+ if(c.sc=='U'&&!u)return [false,'限都市土地'];if(c.sc=='N'&&!n)return [false,'限非都市土地'];if(c.sc=='R'&&!u)return [false,'限都市土地既有建物'];
+ if(c.id=='c132'&&!s.zones.some(z=>/用地$/.test(z)))return [false,'限公共設施用地'];
+ if(c.id=='c133'&&!s.zones.some(z=>/保護區|農業區/.test(z)))return [false,'限保護區、農業區'];
+ if(c.c==4&&!s.zones.some(z=>/住宅|商業|工業|特定|專用/.test(z)))return [true,'基地分區非住商，請確認'];
+ if(c.sc=='U'&&n)return [true,'基地含非都市土地'];if(c.sc=='N'&&u)return [true,'基地含都市土地'];return [true,'']}
+const hasEs=(s,re)=>s.es.filter(n=>re.test(n));
+// 第五類觸發：回傳 [群組, 項目, 等級(y=應辦理/m=可能/n=未觸發), 理由, 依據]
+function triggers(c,s,inp){const out=[];const A=inp.area,ha=A/10000,H=inp.h,FA=inp.fa,K=c.k,use=inp.use;const devlike=K.some(x=>['chg','dev','bldg'].includes(x));const plan=K.includes('plan');
+ const slope=hasEs(s,/山坡地/).length>0,tfarm=s.nuz.includes('特定農業區');
+ const hard=hasEs(s,/國家公園區內之特別景觀區|生態保護區|國家級重要濕地核心|國際級重要濕地|野生動物|自然保留區|自然保護區|自來水水質水量保護區|飲用水水源/);
+ const P=(g,n,l,w,b)=>out.push([g,n,l,w,b]);
+ // 環評
+ {let l='n',w='依開發類型與規模未達認定標準門檻。';const b='開發行為應實施環境影響評估細目及範圍認定標準（115.02.05）';
+  if(K.includes('redev')&&/市地重劃|區段徵收/.test(c.n)){l='y';w='§25：市地重劃、區段徵收應於細部計畫核定前實施環評（已完成公共設施或整地者可免）。'}
+  else if(K.includes('park')||use=='ind'){const big=(s.urban&&!s.non)?5:10;if(hard.length){l='y';w='位於 '+hard.join('、')+'，工廠、園區原則應實施（部分小面積例外）。'}else if((slope||tfarm)&&ha>=1){l='y';w=(slope?'山坡地':'特定農業區')+'且開發面積 ≥ 1 公頃。'}else if(ha>=big){l='y';w=(big==5?'都市土地':'非都市土地')+'園區開發面積 ≥ '+big+' 公頃（§4）。'}else{l='m';w='工廠是否應實施另依附表一、二工業類別認定（§3）；園區未達面積門檻。'}}
+  else if(devlike||c.id=='c113'){if(H>=120){l='y';w='高樓建築高度 ≥ 120 公尺（§26）。'}
+   const R={res:[1,(s.non?10:null)],hotel:[1,(s.urban&&!s.non?5:10)],med:[1,5],edu:[5,10],rec:[5,10],fun:[1,2],com:[null,null],pub:[null,null]}[use]||[null,null];
+   if(l=='n'){if(hard.length&&use!='com'&&use!='pub'){if(ha>1){l='y';w='位於 '+hard.join('、')+'，面積超過 1 公頃，依類型原則應實施。'}else{l='m';w='位於 '+hard.join('、')+'，認定標準多規定 1 公頃以下（部分類型 1,000㎡ 以下）可免，請依開發類型確認。'}}else if(R[0]&&(slope||tfarm)&&ha>=R[0]){l='y';w=(slope?'山坡地':'特定農業區')+'且面積 ≥ '+R[0]+' 公頃。'}else if(R[1]&&ha>=R[1]){l='y';w='開發面積 ≥ '+R[1]+' 公頃。'+(use=='fun'?'（殯儀館、骨灰存放設施之門檻；公墓為 5 公頃以上，請依設施類別確認，§33）':'')}else if(c.id=='c113'){l='m';w='新訂擴大都市計畫依開發內容（後續區段徵收、市地重劃）認定。'}}}
+  else if(plan&&/國土計畫/.test(c.n)){l='m';w='政策、計畫層級可能適用政策環評（環境影響評估法 §26）。'}
+  P(T5G[0],'環境影響評估',l,w,b)}
+ // 水保
+ {const sp=hasEs(s,/特定水土保持區/);let l='n',w='未落入山坡地圖資。';
+  if(sp.length){l='y';w='位於特定水土保持區，開發受嚴格限制，須依水土保持法辦理。'}else if(slope&&devlike){l='y';w=(K.includes('chg')&&s.non?'非都市土地開發許可或變更編定，先辦水土保持規劃書；':'')+'開發利用須擬具水土保持計畫（小規模可用簡易水保）。'}else if(slope){l='m';w='位於山坡地，計畫階段應檢討，實際開發時辦理水保計畫。'}
+  P(T5G[0],'山坡地水土保持規劃／計畫',l,w,'水土保持法 §12；山坡地保育利用條例')}
+ // 出流
+ {const up=K.includes('up')||c.id=='c201'||c.id=='c113'||/^c3(0[1-4]|1[12])$/.test(c.id);const dv=K.includes('dev')||K.includes('bldg');let l='n';const W=[];
+  if(up&&ha>=1&&(s.non||s.zones.some(z=>/農業區|保護區|用地$|工業區/.test(z)))){l='y';W.push('規劃書：土地使用變更（非都分區變更，或都市計畫農業區、保護區、公設用地變更為可建築用地、工業區變更為住商）單一區塊 ≥ 1 公頃，須於核定前取得核定。')}
+  else if(up&&ha>=1){l='m';W.push('規劃書：計畫變更面積 ≥ 1 公頃，若涉農業區、保護區、公設用地變更為可建築用地，或工業區變更為住商，須辦理。')}
+  if(dv&&ha>=1){l='y';W.push('計畫書：土地開發面積 ≥ 1 公頃，取得核定後才能開工（§2）。')}
+  else if(dv&&s.urban&&!s.non&&K.includes('bldg')&&ha>=0.2){l='y';W.push('計畫書：全部位於都市計畫區的新建建築，面積 ≥ 0.2 公頃須提出（§2-1）；未達 1 公頃者，設置符合規定的雨水管制設施（如每公頃 ≥ 675 m³ 滯洪量）並於建照核發前備查，可免提計畫書。')}
+  P(T5G[0],'出流管制規劃書／計畫書',l,W.join(' ')||'面積未達門檻（開發 1 公頃；都市計畫區新建建築 0.2 公頃）。','水利法 §83-7、§83-8；出流管制計畫書與規劃書審核監督及免辦認定辦法 §2、§2-1、§3（114.09.03 修正）')}
+ // 地質
+ {const g=hasEs(s,/地質敏感|活動斷層|地下水補注|地質遺跡/);let l='n',w='未落入已比對之地質敏感區圖層（山崩與地滑未比對）。';
+  if(g.length&&(devlike||plan)){l='y';w='位於 '+g.join('、')+'：土地開發前須辦理基地地質調查及地質安全評估。'}else if(slope){l='m';w='位於山坡地，山崩與地滑地質敏感區尚未比對，請至地質敏感區查詢確認。'}
+  P(T5G[0],'基地地質調查與地質安全評估',l,w,'地質法 §8')}
+ // 農地
+ {let l='n',w='非農業用地或未涉變更。';const fu=s.non?s.nuu.filter(u=>/農牧|林業|養殖/.test(u)):[];const uf=s.urban?s.zones.filter(z=>/農業區|保護區/.test(z)):[];if(fu.length||uf.length||s.non){
+  if(fu.length&&K.includes('chg')){l='y';w='非都市農業用地（'+[...new Set(fu)].join('、')+'）變更使用：須經農業主管機關同意並繳交回饋金。'}
+  else if(uf.length&&(K.includes('up')||K.includes('chg'))&&s.urban){l='y';w='都市計畫農業區、保護區變更：依農業發展條例繳交回饋金，並依各該審議規範回饋。'}
+  else if(fu.length||uf.length){l='m';w='基地含農業用地或農業區、保護區，如變更使用須辦理。'}
+  P(T5G[0],'農業用地變更使用審查與回饋金',l,w,'農業發展條例 §10、§12')}}
+ // 特定敏感區
+ const one=(g,n,re,b,yes)=>{const h=hasEs(s,re);P(g,n,h.length?'y':'n',h.length?'位於 '+h.join('、')+'：'+yes:'未落入圖層範圍。',b)};
+ one(T5G[1],'海岸管理審議',/海岸|近岸海域|潮間帶/,'海岸管理法 §25','於一級海岸保護區以外之特定區位從事一定規模開發，須申請許可；一級海岸保護區原則禁止。');
+ one(T5G[1],'重要濕地保育利用審查',/濕地/,'濕地保育法','依重要濕地保育利用計畫管制，開發須經濕地主管機關審查，並辦理衝擊減輕或補償。');
+ one(T5G[1],'保安林解除／森林法審查',/保安林|國有林|森林區|實驗林|試驗林/,'森林法','保安林須先辦理解除；國有林、森林區開發須經林業主管機關同意。');
+ one(T5G[1],'自來水水質水量保護區審查',/自來水水質水量保護區|飲用水/,'自來水法 §11；飲用水管理條例 §5','保護區內開發行為須經自來水或環保主管機關審查，部分行為禁止。');
+ // 交評
+ {const cls=(USES.find(u=>u[0]==use)||[0,0,3])[2];const th={1:24000,2:48000,3:48000,4:60000}[cls];let l='n',w='';
+  if(K.includes('bldg')||K.includes('dev')){if(FA>th){l='y';w='第 '+cls+' 類建築物樓地板 '+fmt(FA)+' ㎡ > '+fmt(th)+' ㎡（或停車位超過門檻）：交通密集地區經地方公告者應辦理。'}else{l='n';w='樓地板 '+fmt(FA)+' ㎡，未達第 '+cls+' 類門檻 '+fmt(th)+' ㎡（地方可另訂）。'}}
+  if(K.includes('chg')||K.includes('up')){if(l=='n'){l='m';w='都市計畫變更、開發許可審議通常要求交通影響分析。'}}
+  P(T5G[2],'交通影響評估',l,w||'未涉建築開發。','建築物交通影響評估準則 §2（地方公告適用範圍）')}
+ // 都設
+ {let l='n',w='非都市土地或未涉建築。';if(s.urban&&(K.includes('bldg')||K.includes('dev'))){l=FA>=30000||A>=6000||H>=50?'y':'m';w=l=='y'?'大規模或高層開發，多數縣市都市設計審議範圍涵蓋（門檻依縣市規定）。':'依各縣市都市設計審議規範或計畫書指定地區認定。'}else if(s.urban&&(K.includes('up')||K.includes('chg'))){l='m';w='細部計畫可訂都市設計準則，後續開發須審議。'}
+  P(T5G[2],'都市設計審議',l,w,'各縣市都市設計審議規範；都市計畫書')}
+ one(T5G[2],'文化資產審議（古蹟、歷建、考古遺址）',/古蹟|歷史建築|紀念建築|聚落|考古遺址|文化景觀|史蹟/,'文化資產保存法','開發須經文化資產主管機關審議；考古遺址須先行調查。');
+ one(T5G[2],'禁建限建（航空、捷運、公路、鐵路、電信等）',/禁建|限建|航空|高度管制|電信法|氣象法|核子/,'民用航空法、大眾捷運法、公路法、鐵路法等','建築高度、開挖或用途受限，申請建照前須洽主管機關。');
+ {const d=s.dists.filter(x=>INDIG.includes(x));P(T5G[2],'原住民族諮商同意',d.length?'m':'n',d.length?'位於原住民族地區（'+d.join('、')+'）：如屬原住民族土地或部落及其周邊一定範圍，須諮商並取得部落同意。':'非 55 個原住民族地區。','原住民族基本法 §21')}
+ // 建管
+ if(K.includes('bldg')||K.includes('dev')){
+  const hi=H>=50||inp.fl>=16;
+  P(T5G[3],'建造執照（含預審）','y','新建須申請建造執照；'+(hi?'高層建築多數縣市要求預審或特殊審查。':'預審依縣市規定。'),'建築法 §25、§28');
+  P(T5G[3],'結構外審',H>=50?'y':'m',H>=50?'建築物高度 ≥ 50 公尺，結構設計須委託審查。':'高度未達 50 公尺，但大跨距、深開挖、土壤液化區、山坡地等情形可能須外審（依縣市規定）。','建築法 §34；各縣市建造執照結構委託審查規定');
+  P(T5G[3],'防火避難綜合檢討／性能設計',hi?'m':'n',hi?'高層或特殊用途建築常採性能設計，須經評定機構審查。':'一般建築依建築技術規則規格式檢討。','建築技術規則總則編 §3、§3-4');
+  P(T5G[3],'綠建築／智慧建築／耐震標章','m',c.c==4?'屬可選的容積獎勵項目：申請該項獎勵者，須取得候選證書並依規定繳保證金，使照後取得標章；不申請則免辦。':'綠建築基準為法定檢討；標章於申請獎勵或公有建築達一定造價時辦理。','建築技術規則綠建築專章；都更、危老容積獎勵辦法')}
+ else P(T5G[3],'建管與性能審查','n','本案屬計畫或審議階段，後續開發時再辦理。','建築法');
+ return out}
+function siteFromCur(i){const {sec,P,found}=CUR;const list=(i==null?found:[found[i]]).filter(f=>f.r);if(!list.length)return null;
+ const s={city:C,cname:CITY[C].name,dists:[sec.t],sec:sec.s,lots:[],area:0,fa:0,zones:[],nuz:[],nuu:[],es:[],urban:false,non:false,npark:false,noLayer:0,acs:[],rows:[]};
+ const esS=new Set();for(const f of list){const r=f.r;const z=zoneOf(r);const lt=landType(z);s.lots.push(r[0]);s.area+=r[1];{const o=(P.o||[])[r[7]];s.rows.push([sec.s,r[0],r[1],OWN[r[3]]||'—',r[3]==1&&o?o[0]||'':'',r[3]!=0&&o?o[1]||'':''])}if(z.far)s.fa+=r[1]*z.far/100;
+  if(lt.k=='都市土地')s.urban=true;else if(lt.k=='非都市土地')s.non=true;else if(lt.k=='國家公園')s.npark=true;
+  if(z.main&&lt.k!='非都市土地')s.zones.push(z.main);(z.zs||[]).forEach(x=>{if(x.ac&&!s.acs.includes(x.ac))s.acs.push(x.ac)});if(z.nu&&lt.k=='非都市土地'){if(z.nu.z)s.nuz.push(z.nu.z);if(z.nu.u)s.nuu.push(z.nu.u)}
+  r[6].forEach(k=>esS.add(M.es[k].name))}
+ s.es=[...esS];s.zones=[...new Set(s.zones)];s.nuz=[...new Set(s.nuz)];s.nuu=[...new Set(s.nuu)];
+ const se=P.se||[];const qt=q=>q.replace(/^[\d、\-.]+/,'').replace(/【名稱：\s*(.+?)】/,'：$1').replace(/^是否位屬/,'').replace(/？.*$/,'');
+ s.esChk=[...new Set(se.map((v,k)=>v&&(!(M.items[k].layers||[]).length||M.items[k].pending)?qt(M.items[k].q):null).filter(Boolean))];s.noLayer=s.esChk.length;return s}
+function caseStep1(){const s=SITE;if(s&&s.plan)return planStep1(s);
+ if(!s)return planPicker()+`<div class="catcard" style="margin-top:12px"><h3>以地號定位</h3><div class="scope">個案開發、都更、危老等基地型案件用</div><p style="margin:8px 0 0">請到「地號查詢」查詢地號後按「用這筆做案件分類」，或手動設定：</p>
+ <div class="search" style="margin-top:8px"><div><label for="mk">土地類別</label><select id="mk"><option value="u">都市土地</option><option value="n">非都市土地</option></select></div>
+ <div><label for="mz">使用分區</label><input id="mz" placeholder="例：住宅區、一般農業區"></div>
+ <div><label for="mu">使用地別</label><input id="mu" placeholder="非都市土地填寫，例：農牧用地"></div>
+ <div><label for="md">行政區域</label><input id="md" placeholder="例：中和區"></div>
+ <div class="full"><label>環境敏感</label><div class="recent" id="mes">${['山坡地','地質敏感區','活動斷層','近岸海域','重要濕地','保安林','自來水水質水量保護區','國家公園','古蹟保存區','歷史建築','考古遺址','特定水土保持區'].map(x=>`<label class="chk"><input type="checkbox" value="${x}">${x}</label>`).join('')}</div></div>
+ <div class="full"><button class="go" type="button" id="mgo">設定基地</button></div></div></div>`;
+ const kind=[s.urban&&'都市土地',s.non&&'非都市土地',s.npark&&'國家公園'].filter(Boolean).join('＋')||'未套疊分區';
+ const pill=(x,c)=>`<span class="pill" style="background:${c}">${esc(x)}</span>`;
+ const hit=s.es.map(x=>pill(x,'light-dark(#f5e3df,#3a2120)')).join('')+(s.dists.some(d=>INDIG.includes(d))?pill('原住民族地區（須確認是否屬原住民族土地）','light-dark(#e4eaf2,#1e2838)'):'');
+ const chk=(s.esChk||[]).map(x=>pill(x,'light-dark(#f3ead4,#3a3220)')).join('');
+ const rows=s.rows||[];
+ const tbl=rows.length?`<div class="scroll"><table class="sum"><thead><tr><th>地段</th><th>地號</th><th style="text-align:right">面積㎡</th><th>公私有</th><th>所有權人</th><th>管理單位</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="num">${fmt(r[2],2)}</td><td>${esc(r[3])}</td><td>${esc(r[4]||'—')}</td><td>${esc(r[5]||'—')}</td></tr>`).join('')}</tbody>${rows.length>1?`<tfoot><tr><td colspan="2"><b>合計 ${rows.length} 筆</b></td><td class="num"><b>${fmt(s.area,2)}</b></td><td colspan="3"></td></tr></tfoot>`:''}</table></div><p class="small" style="margin:2px 0 8px">所有權人僅列公有土地；私有土地不顯示。</p>`:'';
+ return `<dl class="kv"><dt>基地位置</dt><dd>${esc(s.cname)}${esc(s.dists.join('、'))}${s.lots.length?'':'（手動設定）'}</dd>
+ <dt>土地類別</dt><dd><b>${esc(kind)}</b></dd><dt>使用分區</dt><dd>${esc([...s.zones,...s.nuz].join('、')||'—')}${s.nuu.length?'｜'+esc(s.nuu.join('、')):''}</dd>
+ ${s.area?`<dt>面積合計</dt><dd>${fmt(s.area,2)} ㎡（${fmt(s.area/10000,3)} 公頃）</dd>`:''}</dl>
+ ${tbl}
+ ${chgBox(s)}
+ <dl class="kv"><dt>環境敏感</dt><dd><b>涉及</b>　${hit||'<span class="small">未落入已比對圖層</span>'}</dd>
+ <dt>尚須確認</dt><dd>${chk||'<span class="small">無</span>'}${chk?'<br><span class="small">單一窗口列為應查，但無圖資或未比對，請向查復機關確認。</span>':''}</dd></dl>
+ <div class="actions"><button type="button" id="mreset">改用手動設定</button></div>`}
+let SEL=[];
+const URB=['c401','c402','c411','c412','c413','c414'];
+const STAGE={c111:0.8,c401:1,c402:1,c411:2,c412:3,c414:3.5,c413:4,c421:3,c422:6,c121:1,c131:2,c135:2,c331:5};
+// ===== 第一類：法定程序＋問題 =====
+const newFS=()=>({new:false,rev:null,chg:null,dp:null,oth:null});let FS=newFS();
+const CAT1=i=>(CASES.find(c=>c.id==i)||{}).c==1;
+function fsOn(k){return k=='new'?!!FS.new:!!FS[k]}
+function fsFromIds(ids){const F=newFS();const h=i=>ids.includes(i);if(h('c113'))F.new=true;const rv=ids.filter(i=>/^c10[1-5]$/.test(i));if(rv.length)F.rev=rv;
+ if(['c111','c121','c122','c112','c114'].some(h)){F.chg={cont:[...(h('c111')||h('c121')?['zone']:[]),...(h('c122')?['cond']:[])],lvl:h('c111')&&h('c121')?'both':h('c111')?'main':h('c121')?'det':'auto',way:h('c112')?'sup':h('c114')?'rev':'norm'}}
+ const ot=ids.filter(i=>/^c13[1-5]$/.test(i));if(ot.length)F.oth=ot;return F}
+function chgLevel(){const c=FS.chg;if(!c)return ['',''];if(c.lvl!='auto')return [c.lvl,''];if(!c.cont.includes('zone'))return ['det','細部計畫（土管要點、附帶條件多屬細部計畫）'];
+ const r=recIds(SITE);if(r.includes('c111')&&r.includes('c121'))return ['both','主細同時（公設用地互換，層級請依計畫書確認）'];if(r.includes('c121'))return ['det','細部計畫（同類分區強度調整）'];if(r.includes('c111'))return ['main','主要計畫（跨分區類別變更）'];
+ return ['main','主要計畫（尚未填「希望變更為」，先以主要計畫判斷，可改選）']}
+function cat1Ids(){const L=[];if(FS.new)L.push('c113');if(FS.rev)L.push(...(FS.rev.length?FS.rev:['c101']));
+ if(FS.chg){const c=FS.chg,lv=chgLevel()[0];if(c.cont.includes('zone')||c.cont.includes('lu')||!c.cont.length){if(lv=='main'||lv=='both')L.push('c111');if(lv=='det'||lv=='both')L.push('c121')}if(c.cont.includes('cond'))L.push('c122');if(c.way=='sup')L.push('c112');if(c.way=='rev')L.push('c114')}
+ if(FS.dp)L.push('c121');if(FS.oth)L.push(...FS.oth);return [...new Set(L)]}
+function selCount(){return SEL.filter(i=>!CAT1(i)).length+['new','rev','chg','dp','oth'].filter(fsOn).length}
+function recomputeSEL(){SEL=[...SEL.filter(i=>!CAT1(i)),...cat1Ids()]}
+function applyFS(){recomputeSEL();renderIQ1();syncPick()}
+function cat1Avail(s){const PM=!!(s&&s.plan);const ok=id=>caseOK(CASES.find(c=>c.id==id),s)[0];
+ return [['new','新訂或擴大都市計畫','劃設新的都市計畫區，或擴大既有計畫範圍',ok('c113')?'':'本基地不適用'],
+  ['rev','通盤檢討','一般通檢，或公設、主細拆離、書圖重製、整併等專案通檢',PM?'':'請先在上方選擇都市計畫區'],
+  ['chg','個案變更','變更使用分區、用地、土管要點或附帶條件',PM?'計畫區模式不適用':(ok('c111')||ok('c121'))?'':'本基地不適用'],
+  ['dp','細部計畫擬定','主要計畫規定應另擬細部計畫，或民間依 §24 申請',PM?'計畫區模式不適用':ok('c121')?'':'本基地不適用'],
+  ['oth','其他申請','容積移轉、公設多目標、特定設施、樁位與分區認定',PM?'計畫區模式不適用':['c131','c135','c132','c133','c134'].some(ok)?'':'本基地不適用']]}
+function pruneFS(s){for(const [k,,,why] of cat1Avail(s))if(why){if(k=='new')FS.new=false;else FS[k]=null}}
+function cat1Card(s){const A=cat1Avail(s),on=A.filter(f=>!f[3]),off=A.filter(f=>f[3]);const ns=on.filter(f=>fsOn(f[0])).length;
+ return `<details class="catcard catd"${ns?' open':''}><summary><h3>第一類　都市計畫類${ns?`<span class="tag" style="color:var(--acc)">已選 ${ns}</span>`:''}</h3><div class="scope">都市計畫法定程序；選了之後在下方「案件條件」回答細節</div></summary>${on.length?`<div class="grps"><div class="grp"><h4>法定程序</h4>${on.map(f=>`<button type="button" class="opt" data-f1="${f[0]}" aria-pressed="${fsOn(f[0])}"><span style="font-weight:600">${esc(f[1])}</span><span class="small sub">${esc(f[2])}</span></button>`).join('')}</div></div>`:''}${off.length?`<p class="small" style="margin:8px 0 0">${off.map(f=>esc(f[1])+'：'+esc(f[3])).join('；')}</p>`:''}</details>`}
+function renderIQ1(){const el=$('#iq1');if(!el)return;const s=SITE||planStub();const ch=(k,v,lab,on,dis)=>`<button type="button" class="qchip" data-k="${k}" data-v="${v}" aria-pressed="${!!on}"${dis?` disabled title="${esc(dis)}"`:''}>${esc(lab)}${dis?'<span class="small">（不適用）</span>':''}</button>`;const B=[];
+ if(FS.new)B.push(['新訂或擴大都市計畫','<p class="small" style="margin:0">範圍面積請填在下方；整體開發方式與國土計畫檢核會列在結果中。</p>']);
+ if(FS.rev)B.push(['通盤檢討',`<div class="qrow"><span>類型（可複選）</span>${[['c101','一般通盤檢討'],['c102','公設專案通檢'],['c103','主細拆離'],['c104','書圖重製'],['c105','計畫整併']].map(([v,l])=>ch('rev',v,l,FS.rev.includes(v))).join('')}</div>`]);
+ if(FS.chg){const c=FS.chg,inf=chgLevel();B.push(['個案變更',`<div class="qrow"><span>變更內容（可複選）</span>${[['zone','使用分區或用地'],['lu','土管要點'],['cond','附帶條件']].map(([v,l])=>ch('cont',v,l,c.cont.includes(v))).join('')}</div>
+  <div class="qrow"><span>變更層級</span>${[['auto','自動推定'],['main','主要計畫'],['det','細部計畫'],['both','主細同時']].map(([v,l])=>ch('lvl',v,l,c.lvl==v)).join('')}${c.lvl=='auto'?`<p class="small" style="margin:4px 0 0;color:var(--acc)">推定：${esc(inf[1])}</p>`:''}</div>
+  <div class="qrow"><span>辦理方式</span>${[['norm','民間申請或政府辦理'],['sup','上級機關逕為變更'],['rev','撤銷或廢止']].map(([v,l])=>ch('way',v,l,c.way==v)).join('')}</div>
+  ${c.cont.includes('zone')?'<p class="small" style="margin:4px 0 0">「希望變更為」請填在上方，層級推定與同類案例都依它判斷。</p>':''}`])}
+ if(FS.dp)B.push(['細部計畫擬定',`<div class="qrow">${ch('p24','1','土地權利關係人依 §24 自行擬定',FS.dp.p24)}</div>`]);
+ if(FS.oth)B.push(['其他申請',`<div class="qrow"><span>申請項目（可複選）</span>${[['c131','容積移轉（接受基地）'],['c135','容積移轉（送出基地）'],['c132','公設多目標使用'],['c133','保護區／農業區特定設施'],['c134','樁位與分區認定']].map(([v,l])=>{const r=caseOK(CASES.find(c=>c.id==v),s);return ch('oth',v,l,FS.oth.includes(v),r[0]?'':r[1])}).join('')}</div>${FS.oth.length?'':'<p class="small" style="margin:4px 0 0;color:var(--warn)">請至少選一個申請項目。</p>'}`]);
+ el.innerHTML=B.map(([t,b])=>`<div class="qcard"><h5>${t}</h5>${b}</div>`).join('')}
+function iq1Click(e){const b=e.target.closest('.qchip');if(!b||b.disabled)return;const k=b.dataset.k,v=b.dataset.v;
+ if(k=='rev'){FS.rev=FS.rev.includes(v)?FS.rev.filter(x=>x!=v):[...FS.rev,v];if(!FS.rev.length)FS.rev=['c101']}
+ else if(k=='cont'){const c=FS.chg;c.cont=c.cont.includes(v)?c.cont.filter(x=>x!=v):[...c.cont,v];if(!c.cont.length)c.cont=['zone']}
+ else if(k=='lvl')FS.chg.lvl=v;else if(k=='way')FS.chg.way=v;else if(k=='p24')FS.dp.p24=!FS.dp.p24;
+ else if(k=='oth')FS.oth=FS.oth.includes(v)?FS.oth.filter(x=>x!=v):[...FS.oth,v];applyFS()}
+function f1Click(k){if(fsOn(k)){if(k=='new')FS.new=false;else FS[k]=null}else{if(k=='new')FS.new=true;else FS[k]={rev:['c101'],chg:{cont:['zone'],lvl:'auto',way:'norm'},dp:{p24:false},oth:[]}[k]}applyFS()}
+function caseStep2(){const s=SITE||planStub();const PM=!!(s&&s.plan);
+ const cards=CAT.map(([n,t,d])=>{const L=CASES.filter(c=>c.c==n);const ok=n==1?cat1Avail(s).some(f=>!f[3]):L.filter(c=>caseOK(c,s)[0]).length>0;return {n,t,d,L,ok}});
+ const on=cards.filter(c=>c.ok),off=cards.filter(c=>!c.ok);
+ const kind=s?[s.urban&&'都市土地',s.non&&'非都市土地'].filter(Boolean).join('＋'):'';const W=s&&s.plan?'本計畫區':'本基地';
+ const card=c=>{if(c.n==1)return cat1Card(s);const gs=[...new Set(c.L.filter(x=>caseOK(x,s)[0]).map(x=>x.g))];const nx=c.L.filter(x=>!caseOK(x,s)[0]);
+  const ns=c.L.filter(x=>SEL.includes(x.id)).length;return `<details class="catcard catd"${ns?' open':''}><summary><h3>第${'一二三四'[c.n-1]}類　${esc(c.t)}${ns?`<span class="tag" style="color:var(--acc)">已選 ${ns}</span>`:''}</h3><div class="scope">${esc(c.d)}</div></summary><div class="grps">${gs.map(g=>`<div class="grp"><h4>${esc(g)}</h4>${c.L.filter(x=>x.g==g&&caseOK(x,s)[0]).map(x=>{const why=caseOK(x,s)[1];return `<button type="button" class="opt" data-c="${x.id}" aria-pressed="${SEL.includes(x.id)}"${why?` title="${esc(why)}"`:''}>${esc(x.n)}</button>`}).join('')}</div>`).join('')}</div>${nx.length&&!PM?(()=>{const po=nx.filter(x=>PLANONLY.includes(x.id)),ot=nx.filter(x=>!PLANONLY.includes(x.id));return `<p class="small" style="margin:8px 0 0">${po.length?`通盤檢討等 ${po.length} 項計畫層級作業：請先在上方選擇都市計畫區。`:''}${ot.length?`${po.length?'<br>':''}本基地不適用：${ot.map(x=>esc(x.n)+'（'+esc(caseOK(x,s)[1])+'）').join('、')}`:''}</p>`})():''}</details>`};
+  return `${s?`<p style="margin:0 0 10px">${W}為<b>${esc(kind||'未套疊分區')}</b>，可申請 ${on.map(c=>'第'+'一二三四'[c.n-1]+'類').join('、')||'—'}。可複選；已選 <b id="selc">${selCount()}</b> 項　<button type="button" class="back" id="selclr" style="min-height:32px;padding:0">全部清除</button></p>`:`<p class="small" style="margin:0 0 10px">查詢後會依基地條件過濾；未查詢時全部類別都可選。已選 <b id="selc">${selCount()}</b> 項　<button type="button" class="back" id="selclr" style="min-height:32px;padding:0">全部清除</button></p>`}
+<p class="small" id="recn" style="margin:0 0 8px;color:var(--acc)"></p><div class="catgrid">${on.map(card).join('')}</div>
+ ${off.length&&!PM?`<div class="catoff">${off.map(c=>`第${'一二三四'[c.n-1]}類 ${esc(c.t)}：${W}不適用（${esc(c.d.split('｜')[0])}）`).join('<br>')}</div>`:''}
+`}
+function caseInputs(){if(SITE&&SITE.plan)return planInputs();const n=v=>{const x=parseFloat(String(v||'').replace(/,/g,''));return isFinite(x)?x:0};const V=id=>{const e=$('#'+id);const w=e&&e.closest('[data-f]');return e&&!(w&&w.hidden)?e.value:''};
+ const area=n(V('ia'))||(SITE&&SITE.area)||0,fl=n(V('if'));let h=n(V('ih'));if(!h&&fl)h=fl*3.3;let fa=n(V('ifa'));if(!fa)fa=(SITE&&SITE.fa)||0;return {area,fl,h,fa,use:V('iu')||'',mu:V('imu')||''}}
+function caseNotes(ids){const h=i=>ids.includes(i);const N=[];const ur=ids.some(i=>URB.includes(i));
+ if(h('c402')&&(h('c412')||h('c411')))N.push(((SITE&&SITE.city)||C)=='tp'?'自劃核准後 6 個月內報核事業概要或 1 年內報核事業計畫；同意比率已達 §22 或 §37 者，自劃申請可與事業概要或事業計畫一併辦理（臺北市都更自治條例 §15）。':'自劃核准後須依該縣市自治條例或劃定基準所定期限報核事業概要或事業計畫；同意比率已達 §22 或 §37 者，多數縣市允許自劃與事業概要或事業計畫一併辦理，請以地方規定為準。');
+ if(h('c402')&&(h('c412')||h('c414')))N.push('未經劃定地區自行劃定，事業計畫同意比率為私有土地及合法建物所有權人數、面積均 > 4/5（都更條例 §37）；面積均 > 9/10 者人數不計。');
+ if(h('c414'))N.push('協議合建（§44）：全體同意者全案協議合建；未達全體同意，但私有土地及樓地板面積均 > 4/5 同意者，達成協議部分以合建實施，不願參與者以權利變換處理。'+(h('c413')?'':'如可能有人不參與，需另擬權利變換計畫（建議加選）。')+(h('c412')?'':'協議合建仍須擬具都市更新事業計畫報核（建議加選）。'));
+ if(h('c413')&&h('c412'))N.push('事業計畫與權利變換計畫可併送（事權併送），一次公開展覽、審議。');
+ if(h('c422')&&ur)N.push('危老與都更為擇一的重建路徑：依危老條例申請容積獎勵者，不得同時適用其他法令的容積獎勵（危老條例 §6 第 6 項）。同一基地應先比較兩案再擇一；容積移轉不屬容積獎勵，不受此限。');
+ if(h('c422'))N.push('危老的「合建」是所有權人與建商的民事合建契約，前提是 100% 同意，不適用都更條例 §44 協議合建的 4/5 門檻。');
+ if(h('c131')&&ur)N.push('都更可併同申請容積移轉，移入容積不計入 §65 獎勵上限，但受縣市容移規定管制。');
+ if(h('c131')&&h('c121'))N.push('細部計畫變更與容積移轉可平行辦理；接受基地條件以變更後計畫為準者，容移許可須待細部計畫發布實施。');
+ if(h('c414')&&h('c412'))N.push('協議合建列為本事業計畫的實施方式，不另成一個主案；流程依事業計畫辦理。');
+{const mu=(caseInputs().mu||'').trim();if(mu&&(h('c132')||h('c133')))N.push('擬申請項目「'+mu+'」：請對照該用地類別附表，確認是否為准許項目及其立體、平面或地下使用條件。')}
+ if(FS&&FS.dp&&FS.dp.p24)N.push('土地權利關係人依都市計畫法 §24 自行擬定或變更細部計畫：須檢具計畫書圖，送該管主管機關依 §23 程序審議核定，並依規定提供回饋。');
+ if(h('c132'))N.push('多目標使用依「都市計畫公共設施用地多目標使用辦法」附表，限該用地類別准許的使用項目與條件（立體、平面或地下），並非任何用途都可申請。');
+ if(h('c203'))N.push('丁種建築用地毗連擴展：須毗連既有合法工廠，並依非都市土地使用管制規則及產業創新條例相關規定申請。');
+ const S=SITE||{};
+ if(S.zt&&!S.plan&&zValid(S.zt)){const zf=S.zf||'',zt=S.zt,a=zcls(zf),b=zcls(zt);
+  if(a=='park'&&b!='park')N.push('公園、綠地、廣場、兒童遊樂場變更為其他用途：通盤檢討時檢討後面積不得低於檢討前（通檢辦法 §21），個案變更實務上也多要求等面積補足或敘明理由。');
+  if(a=='agr'&&b&&b!='agr')N.push('農業區、保護區變更為可建築用地：人民申請原則彙作通盤檢討參考，不得個案零星變更（通檢辦法 §16）；個案辦理須符合都市計畫法 §27 各款，多採整體開發（區段徵收或市地重劃），並依審議規範捐贈回饋、繳交農地回饋金。');
+  if(a=='ind'&&['res','com'].includes(b))N.push('工業區變更為住宅區、商業區：依「都市計畫工業區檢討變更審議規範」辦理，須捐贈公共設施用地或折繳代金等回饋。');
+  if(a&&a==b&&!['pub','park'].includes(a)&&zf.replace(/\s/g,'')!=zt.replace(/\s/g,''))N.push('同類分區的強度調整（例如第二種住宅區改第三種住宅區）多屬細部計畫土管層級；若主要計畫已訂使用強度，須辦主要計畫變更。');
+  if(S.non&&!S.urban&&/農業區/.test(zf)&&/甲種|乙種|丙種/.test(zt))N.push('一般、特定農業區的農牧用地變更編定為甲、乙、丙種建築用地，須符合非都市土地使用管制規則的變更編定原則與興辦事業類別，一般住宅需求通常無法單獨申請，請先確認適用條款。')}
+ if((h('c111')||h('c121'))&&(S.acs||[]).some(ac=>/特定區/.test(((M&&M.plans)||{})[ac]||'')))N.push('本基地位於特定區計畫：若由內政部擬定且尚未主細拆離，細部計畫依都市計畫法 §23 由內政部核定，主辦與審議機關請以計畫書確認。');
+ return N}
+const CMP=[['同意比率','自劃 > 4/5（劃定地區 > 3/4、迅行劃定 > 1/2）；協議合建面積 > 4/5','100% 同意'],['容積上限','基準容積 1.5 倍（原容積高者另計）','基準容積 1.3 倍或原容積 1.15 倍'],['容積獎勵','中央容獎辦法＋地方加碼','危老容獎辦法，不得併用其他獎勵'],['審查','都更審議會；公展 30 日、公聽會','書面審查為主'],['基地規模','依縣市劃定基準（如臺北市 ≥ 2,000㎡ 或完整街廓）','無最小規模；合併鄰地有面積上限'],['期限','無申請期限（時程獎勵至約 118.05）','116.05.31 前申請（修法草案擬刪除期限）'],['不同意戶','權利變換強制納入','無法強制，須全體同意']];
+function mergeT(ids,s,inp){const M2=new Map();const rk={y:2,m:1,n:0};
+ for(const id of ids){const c=CASES.find(x=>x.id==id);for(const t of triggers(c,s,inp)){const k=t[1];const o=M2.get(k);
+  if(!o)M2.set(k,[...t,[t[3]]]);else{if(rk[t[2]]>rk[o[2]]){o[2]=t[2];o[5]=[t[3]];o[4]=t[4]}else if(t[2]==o[2]&&!o[5].includes(t[3]))o[5].push(t[3])}}}
+ return [...M2.values()].map(o=>[o[0],o[1],o[2],o[5].join(' '),o[4]])}
+// ---- 地方規範（先做新竹市、桃園市） ----
+const LOCAL={
+ hc:{name:'新竹市',items:[
+  {t:'rz',n:'都市計畫變更與土管',rows:[['主管與審議','新竹市政府都市發展處；新竹市都市計畫委員會（主要計畫報內政部核定）'],['現行計畫','新竹市都市計畫已於 106.10 整併發布，細部計畫分區與土管以各細部計畫書為準'],['施行細則','適用都市計畫法臺灣省施行細則；保護區、農業區設施依 §27、§29']]},
+  {t:'ur',n:'都市更新',rows:[['劃定基準','擇一：完整街廓；臨計畫道路或已指定建築線巷道且 ≥ 1,500㎡；臨 2 條以上道路（至少一條計畫道路）且 ≥ 1,000㎡；相鄰已建無法合併且 ≥ 1,000㎡；500–1,000㎡ 須相鄰無法合併、提供社宅或捐贈都更基金且容積獎勵 ≥ 10%，或經都更審議會通過；跨街廓者至少一街廓符合'],['區位','不得涉主要計畫擬定或變更（施行細則 §21 情形或僅涉細部計畫除外）；非完整街廓不得造成鄰地畸零'],['環境指標','自劃重建須檢討 15 項建物及地區環境指標（已劃定更新地區免檢核）；≥ 3,000㎡ 或完整街廓須辦說明會並取得 3/10 以上同意'],['容積獎勵','依中央都市更新建築容積獎勵辦法；舊「新竹市都市更新建築容積獎勵核算標準」（104）適用 108 年修法前案件']],src:[['新竹市自行劃定都市更新單元檢核表（109.11 市都委會通過）','https://uract.nlma.gov.tw/uploads/rule/B31051100220500050.pdf']]},
+  {t:'wl',n:'危老重建',rows:[['放寬規則','住宅區可依原合法建築物建蔽率重建並放寬高度（新竹市危老放寬規則 108.09.06）'],['審查','重建計畫依市府核准作業規定審查；基地 ≥ 3,000㎡ 提都設會審議（108 修正）']],src:[['新竹市都市危險及老舊建築物加速重建放寬規則','https://uract.nlma.gov.tw/uploads/rule/B20051080918000000.pdf']]},
+  {t:'tdr',n:'容積移轉',rows:[['依據','新竹市都市計畫容積移轉審查許可規則（105.09.22 修正）；接受基地上限以中央實施辦法 30%（更新地區等 40%）為原則，細節本次未取得條文'],['都審','部分細部計畫規定容積移轉接受基地須都市設計審議']]},
+  {t:'ud',n:'都市設計審議',rows:[['依據','新竹市都市設計及土地使用開發許可審議委員會設置要點；各細部計畫都市設計準則指定地區'],['門檻範例','東側地區細部計畫：基地 ≥ 1,500㎡、臨公道五路或光復路、容移接受基地應審；各細部計畫規定不同，請查計畫書']]},
+  {t:'te',n:'交通影響評估',rows:[['依據','建築物交通影響評估準則 §2；新竹市公告適用範圍本次未查到，請洽市府交通處']]},
+  {t:'nu',n:'非都市土地',rows:[['受理','開發許可、變更編定由新竹市政府受理；國土功能分區草案已提內政部國審會審議']]}],
+  tpl:[['新竹市重建計畫書圖製作規範（危老，107.01）','https://uract.nlma.gov.tw/uploads/rule/B31051070213500000.pdf','危老'],['新竹市自行劃定都市更新單元檢核表','https://uract.nlma.gov.tw/uploads/rule/B31051100220500050.pdf','劃定']]},
+ ty:{name:'桃園市',items:[
+  {t:'rz',n:'都市計畫變更與土管',rows:[['主管與審議','桃園市政府都市發展局；桃園市都市計畫委員會（主要計畫報內政部核定）'],['施行細則','都市計畫法桃園市施行細則；保護區、農業區設施與容積獎勵上限依細則及各細部計畫'],['捐建住宅','部分近期細部計畫規定住宅區基地 ≥ 1,500㎡ 須配合捐建住宅（基準容積提升 1.2 倍），請查各計畫書']]},
+  {t:'ur',n:'都市更新',rows:[['劃定基準（112.04.24）','擇一：完整街廓；臨 1 條計畫道路或 8m 指定建築線巷道且 ≥ 1,500㎡；臨 2 條以上計畫道路且 ≥ 1,000㎡；相鄰已建無法合併 ≥ 1,000㎡ 經審議會；跨街廓'],['自劃條件','附表指標 2 項以上（車站 800m 內 1 項）；30 年以上建物投影面積 ≥ 單元 1/2；不受理保護區、農業區、山坡地'],['地方容獎（113.04.18）','高同意比率 5%；沿街步道及街角廣場合計 ≤ 15%；30 年以上 4 層以上無電梯 6–15%；3 層以下無電梯 5%；產權複雜 4–10%；捐贈都發基金；社福公益設施係數 1.5–2；跨街廓調派 5–20%']],src:[['桃園市都市更新單元劃定基準','https://uract.nlma.gov.tw/uploads/rule/B310404-11204.pdf'],['桃園市都市更新建築容積獎勵辦法','https://uract.nlma.gov.tw/uploads/rule/B2004188-11304.pdf']]},
+  {t:'wl',n:'危老重建',rows:[['審查','重建計畫向市府申請；基地 < 2,000㎡ 依危老放寬高度者，都審改併建照預審小組審議']]},
+  {t:'tdr',n:'容積移轉',rows:[['依據','桃園市都市計畫容積移轉審查許可要點（111.04.13）'],['接受基地','面積 > 1,000㎡；臨 10m 以上計畫道路且面寬 > 10m 者，可移入 ≤ 基準容積 30%（整體開發、更新地區等 40%）；其餘臨路條件 ≤ 15%；農業區、保護區、河川區不得為接受基地'],['代金與都審','可折繳代金；依都更、容移等增加容積超過基準 50% 者，須經都市設計審議']],src:[['桃園市都市計畫容積移轉審查許可要點','https://law.tycg.gov.tw/LawContent.aspx?id=GL000406']]},
+  {t:'ud',n:'都市設計審議',rows:[['應審範圍','計畫書規定應審；公有建築 ≥ 4,000㎡、私立學校 ≥ 6,000㎡；增加容積超過基準 50%；其他法令規定'],['審議層級','第一審議會：非工業區基地 ≥ 4,000㎡、工業區樓地板 ≥ 15,000㎡、公有或私校 ≥ 12,000㎡、高層建築、重劃區段徵收工程；其餘第二審議會'],['簡化','基地 < 2,000㎡ 之綜合設計或危老放寬高度案，併建照預審小組審議']],src:[['桃園市都市設計審議作業要點（112.05.15）','https://urbandesign.tycg.gov.tw/tysb/web_upload/SBZ001/20230726141722.pdf']]},
+  {t:'te',n:'交通影響評估',rows:[['依據','建築物交通影響評估準則 §2；桃園市公告適用範圍本次未查到，請洽市府交通局']]},
+  {t:'nu',n:'非都市土地',rows:[['受理','開發許可、變更編定由桃園市政府受理；國土功能分區草案 114.08 經部國審會專案小組通過']]}],
+  tpl:[['桃園市權利變換共同負擔提列基準（107.06）','https://uract.nlma.gov.tw/uploads/rule/B31041070614200000.pdf','權利變換']]}};
+const CTPL={plan:['都市計畫書圖製作要點（內政部 104.02 修正）','https://urbanmap.chcg.gov.tw/public/content/Laws/all/5%e9%83%bd%e5%b8%82%e8%a8%88%e7%95%ab%e6%9b%b8%e5%9c%96%e8%a3%bd%e4%bd%9c%e8%a6%81%e9%bb%9e1051103%e4%bf%ae%e6%ad%a3.pdf'],nu:['非都市土地開發審議作業規範（含開發計畫書圖格式附件；以國土署最新版為準）','https://www.nlma.gov.tw/uploads/files/81fdb938648ce43ab151b49aa9d93436.doc'],out:['出流管制計畫書與規劃書編撰（經濟部水利署）','https://web.wra.gov.tw/outflow/wrap_outflowctrl/wra_web/download/出流管制計畫書與規畫書編撰.pdf'],ur:['都市更新入口網（作業手冊、同意書格式）','https://twur.nlma.gov.tw/']};
+const RZ=['c101','c102','c103','c104','c105','c111','c112','c113','c114','c121','c122','c132','c133','c134'];
+function topics(ids){const h=i=>ids.includes(i);const T=new Set();const L=ids.map(i=>CASES.find(c=>c.id==i));
+ if(ids.some(i=>RZ.includes(i)))T.add('rz');if(ids.some(i=>URB.includes(i))||h('c421'))T.add('ur');if(h('c422'))T.add('wl');if(h('c131')||ids.some(i=>URB.includes(i)))T.add('tdr');
+ if(L.some(c=>c.k.includes('bldg')||c.k.includes('dev'))){T.add('ud');T.add('te')}if(L.some(c=>c.c==2))T.add('nu');return T}
+function centralRules(ids){const h=i=>ids.includes(i);const urb=ids.some(i=>URB.includes(i));const S=[];
+ if(urb)S.push(['都更程序與同意比率',`<ol class="urflow">${UR_C.flow.map(([a,b])=>`<li><b>${esc(a)}</b><br>${esc(b)}</li>`).join('')}</ol>${urTable(['情形','私有所有權人數','私有土地及樓地板面積','備註'],UR_C.consent)}`]);
+ if(h('c401')||h('c402'))S.push(['劃定更新單元與都市計畫變更',urTable(['項目','規定'],UR_C.plan)]);
+ if(['c411','c412','c413','c414'].some(h))S.push(['都更容積上限與中央獎勵',`${urTable(['情形','獎勵後容積上限'],UR_C.cap)}${urTable(['條','項目','額度（基準容積）'],UR_C.bonus)}`]);
+ if(h('c422'))S.push(['危老重建',urTable(['項目','規定'],UR_C.wl)]);
+ if(h('c131'))S.push(['容積移轉',urTable(['項目','規定'],UR_C.tdr)]);
+ if(urb||h('c422'))S.push(['修法動態',urTable(['項目','內容'],UR_C.draft)+'<p class="small" style="margin:4px 0 0">標示「草案」者尚未三讀，請以立法院與全國法規資料庫為準。</p>']);
+ return S}
+function localRules(ids,city){const T=topics(ids);const LC=LOCAL[city];const U=UR6[city];const S=[];
+ if(LC)for(const it of LC.items)if(T.has(it.t))S.push([it.n,urTable(['項目','規定'],it.rows)+(it.src?`<p class="small" style="margin:4px 0 0">原文：${it.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('、')}</p>`:'')]);
+ if(!LC&&U){if(T.has('ur'))S.push(['都市更新（'+U.name+'）',urList(U.unit)+`<p class="small" style="margin:6px 0 4px">${esc(U.bonus.note)}</p>`+(U.bonus.rows.length?urTable(['項目','額度'],U.bonus.rows):'')]);if(T.has('tdr'))S.push(['容積移轉（'+U.name+'）',urList(U.tdr)])}
+ return S}
+const PH=['前置評估','先期作業與敏感區審查','主案審議','建築執照','開工與施工','使用執照與後續'];
+function flowPhases(ids,T){const P=PH.map(n=>[n,[]]);const add=(i,t,k,l,id)=>P[i][1].push([t,k,l||'y',id]);const h=i=>ids.includes(i);const urb=ids.some(i=>URB.includes(i));
+ add(0,'確認基地條件：分區、權屬、環境敏感應查項目','評估');if(urb||h('c422'))add(0,'整合所有權人意願，評估同意比率','評估');if(h('c422'))add(0,'結構安全性能評估（或危險認定）','評估');
+ const L=ids.slice().sort((a,b)=>(STAGE[a]??9)-(STAGE[b]??9)).map(i=>CASES.find(c=>c.id==i));
+ for(const c of L)add(2,c.n+'：'+c.st.join(' → '),'主案','y',c.id);
+ const map={'環境影響評估':[1,'環境影響評估'],'基地地質調查與地質安全評估':[1,'基地地質調查及地質安全評估'],'農業用地變更使用審查與回饋金':[2,'農業用地變更同意、回饋金'],'海岸管理審議':[1,'海岸利用管理許可'],'重要濕地保育利用審查':[1,'重要濕地審查'],'保安林解除／森林法審查':[1,'保安林解除或林業主管機關同意'],'自來水水質水量保護區審查':[1,'水質水量保護區審查'],'文化資產審議（古蹟、歷建、考古遺址）':[1,'文化資產審議'],'原住民族諮商同意':[1,'原住民族諮商同意'],'都市設計審議':[3,'都市設計審議'],'交通影響評估':[3,'交通影響評估'],'禁建限建（航空、捷運、公路、鐵路、電信等）':[3,'禁建限建主管機關同意'],'建造執照（含預審）':[3,'建造執照（含預審）'],'結構外審':[3,'結構外審'],'防火避難綜合檢討／性能設計':[3,'防火避難性能設計評定'],'綠建築／智慧建築／耐震標章':[3,'綠建築、智慧建築、耐震候選證書']};
+ for(const t of T){if(t[2]=='n')continue;const k=t[1];
+  if(k=='山坡地水土保持規劃／計畫'){if(/規劃書/.test(t[3]))add(1,'水土保持規劃書','連動',t[2]);add(4,'水土保持計畫核定後開工、施工檢查','連動',t[2]);continue}
+  if(k=='出流管制規劃書／計畫書'){if(/規劃書/.test(t[3]))add(2,'出流管制規劃書（主案核定前取得）','連動',t[2]);if(/計畫書/.test(t[3]))add(4,'出流管制計畫書（開工前取得）','連動',t[2]);continue}
+  if(k=='交通影響評估'&&ids.some(i=>RZ.includes(i)||i=='c201'))add(2,'交通影響分析（併主案審議）','連動',t[2]);
+  const m=map[k];if(m)add(m[0],m[1],'連動',t[2])}
+ if(L.some(c=>c.k.includes('bldg')||c.k.includes('dev')))add(4,'申報開工、施工勘驗','建管');
+ if(L.some(c=>c.k.includes('bldg')||c.k.includes('dev')))add(5,'使用執照；標章類於使照後 2 年內取得','建管');if(urb)add(5,'產權登記與分配、交屋','主案');
+ return P.filter(p=>p[1].length)}
+let CIDX=null,CIDXP=null;
+function loadCidx(){if(!CIDXP)CIDXP=J('data/case_index.json').then(r=>{CIDX=r}).catch(()=>{CIDX=[]}).then(()=>renderRes());return CIDXP}
+const zkey=z=>String(z||'').trim().replace(/^部分/,'').replace(/^第[一二三四五六七八九十\d]+種/,'').replace(/[（(].*?[)）]/g,'').replace(/用地$|區$/,'').replace(/[\d\-]+$/,'');
+const ckey=n=>n.normalize('NFKC').replace(/[（(﹝]/g,'(').replace(/[）)﹞]/g,')').replace(/[\s「」]/g,'').replace(/[書案]$/,'');
+function uniqC(L){const S=new Set();return L.filter(x=>{const k=ckey(x.n);if(S.has(k))return false;S.add(k);return true})}
+const UR_LINK={tp:[['臺北市都市更新處（核定、公展案件）','https://uro.gov.taipei/'],['臺北市都市更新地理資訊','https://gis.uro.taipei/ua']],nt:[['新北市都市更新處','https://www.uro.ntpc.gov.tw/']]};
+const CKW=[[['c131'],/容積移轉|容積調派/,'容積移轉'],[['c132'],/多目標/,'公共設施用地多目標使用'],[['c133'],/(農業區|保護區)[^為]*為/,'農業區、保護區變更'],[['c311'],/重劃/,'市地重劃'],[['c312'],/區段徵收/,'區段徵收'],[['c313'],/徵收/,'土地徵收'],[['c301','c303','c304','c306'],/產業園區|科技產業|農業科技|文化創意|產業專用區/,'產業園區'],[['c302'],/科學(工業)?園區/,'科學園區'],[['c305'],/自由貿易/,'自由貿易港區'],[['c321','c323'],/促參|BOT|地上權|民間參與/,'促參與地上權'],[['c322'],/聯合開發|捷運.{0,10}(站|開發)/,'捷運聯合開發'],[['c114'],/撤銷|廢止/,'撤銷或廢止'],[['c122'],/附帶條件/,'附帶條件'],[['c134'],/樁位|分區認定/,'樁位與分區認定']];
+function caseCases(ids){const s=SITE;const h=i=>ids.includes(i);const out=[];const byD=(a,b)=>dnum(b.d)-dnum(a.d);
+ const cities=s&&s.plan?[...new Set(s.pa.map(p=>p.city))]:[s&&s.city||C];const cn=c=>(CITY[c]||{}).name||c;
+ const li=x=>`<li><span class="small">${esc(x.d||'—')}</span> ${esc(x.n)}${x.c?` <span class="small">｜${esc(x.c)}</span>`:''}</li>`;
+ const sec=(t,L,n)=>`<h4 style="margin:10px 0 4px">${esc(t)}（${n?(n>L.length?'共 '+n+' 案，列最近 '+L.length+' 案':n+' 案'):'無'}）</h4>${L.length?`<ul class="urul">${L.map(li).join('')}</ul>`:''}`;
+ const pick=re=>{const A=CIDX.filter(r=>re.test(r[3])).map(r=>({city:r[0],c:cn(r[0]),d:r[2],n:r[3]}));return [uniqC(A.filter(x=>cities.includes(x.city)).sort(byD)).map(x=>({...x,c:cities.length>1?x.c:''})),uniqC(A.filter(x=>!cities.includes(x.city)).sort(byD))]};
+ const need=[];
+ // 通盤檢討
+ if(ids.some(i=>['c101','c102','c103','c104','c105'].includes(i))||(s&&s.plan)){
+  out.push('<h3 style="font-size:16px;margin:12px 0 0">通盤檢討</h3>');
+  if(!s||!s.plans)out.push(s&&(s.lots.length||s.plan)?'<p class="small">計畫案資料載入中…</p>':'<p class="small">需從地號查詢或計畫區定位帶入，才能列出本計畫區案件。</p>');
+  else{const all=uniqC(s.plans.flatMap(p=>p.list).slice().sort(byD));const tg=all.filter(x=>/通盤檢討/.test(x.n));const last=tg.find(x=>dnum(x.d)>0);
+   out.push(sec('歷次通盤檢討',tg,tg.length));
+   if(last){const af=all.filter(x=>!/通盤檢討/.test(x.n)&&dnum(x.d)>dnum(last.d));out.push(sec('上次通檢（'+last.d+' 發布）後的個案變更',af,af.length))}
+   else out.push('<p class="small">現行圖資中沒有可判斷日期的通盤檢討案。</p>')}}
+ // 個案變更
+ if(['c111','c112','c113','c121'].some(h)){
+  out.push('<h3 style="font-size:16px;margin:12px 0 0">個案變更</h3>');
+  if(!CIDX)need.push(1);else{const zf=((s&&s.zf)||(s&&chgFrom(s)[0])||'').trim(),zt=((s&&s.zt)||'').trim();const f=zkey(zf),t=zkey(zt);
+   if(!f&&!t)out.push('<p class="small">在 Step 1「變更構想」填變更後分區，即可比對同類個案變更（例：公園用地 → 機關用地）。</p>');
+   else{const E=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp((f?E(f)+'[^為]*':'')+'為'+(t?'[^)），、;；』」]*'+E(t):''));const lab=(f||'任一分區')+' → '+(t||'任一分區');
+    const [a,b]=pick(re);out.push(sec(cities.map(cn).join('、')+'同類案件｜'+lab,a.slice(0,15),a.length));out.push(sec('其他縣市案例｜'+lab,b.slice(0,15),b.length))}}}
+ // 都市更新
+ if(ids.some(i=>URB.includes(i))||h('c421')||h('c422')){
+  out.push('<h3 style="font-size:16px;margin:12px 0 0">都市更新</h3>');
+  if(!CIDX)need.push(1);else{const [a]=pick(/都市更新|更新地區|更新單元|更新計畫/);out.push(sec(cities.map(cn).join('、')+'都市計畫中的更新案（劃定更新地區、配合都更變更）',a.slice(0,15),a.length))}
+  const L=[...cities.flatMap(c=>UR_LINK[c]||[]),['都市更新入口網','https://twur.nlma.gov.tw/']];
+  out.push(`<p class="small" style="margin:4px 0">都更事業計畫、權利變換的核定與公展案件不在都市計畫圖資中，請查：${L.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('、')}</p>`)}
+ // 其他
+ const K=CKW.filter(([k])=>k.some(h));
+ if(K.length){out.push('<h3 style="font-size:16px;margin:12px 0 0">其他</h3>');
+  if(!CIDX)need.push(1);else for(const [,re,lab] of K){const [a,b]=pick(re);out.push(sec(lab+'｜'+cities.map(cn).join('、'),a.slice(0,10),a.length));out.push(sec(lab+'｜其他縣市',b.slice(0,8),b.length))}}
+ if(need.length){loadCidx();out.push('<p class="small">案例資料載入中…</p>')}
+ if(!out.length)return '<p class="small">所選程序沒有對應的案例分類。</p>';
+ return out.join('')+'<p class="small" style="margin:8px 0 0">來源：全台 22 縣市現行都市計畫圖資中的計畫案名稱（約 4,900 案）。已被取代的舊案、公展或審議中案件不在其中；指標性案件需另外人工補充。</p>'}
+
+// ===== 流程圖與預估時程（實務參考值，月） =====
+const CDUR={c101:[30,60],c102:[24,48],c103:[30,60],c104:[24,48],c105:[24,48],c111:[18,36],c112:[18,36],c113:[36,72],c114:[18,36],c121:[9,18],c122:[6,12],c131:[3,6],c132:[3,6],c133:[2,4],c134:[1,3],c135:[3,6],
+ c201:[18,36],c202:[6,12],c203:[6,12],c211:[24,48],c212:[12,24],c213:[18,36],c214:[24,48],c215:[18,36],c216:[12,24],c217:[18,36],c218:[6,12],
+ c301:[24,48],c302:[36,60],c303:[24,48],c304:[24,48],c305:[18,36],c306:[24,48],c311:[36,60],c312:[48,84],c313:[12,24],c321:[12,24],c322:[18,36],c323:[12,24],c331:[0,0],
+ c401:[12,24],c402:[4,8],c411:[3,6],c412:[12,24],c413:[12,24],c414:[12,24],c421:[6,12],c422:[3,6]};
+const PAR=[['c111','c121'],['c412','c413'],['c412','c414'],['c413','c414']];
+const IDUR=[[/環境影響評估/,[6,18]],[/水土保持/,[3,6]],[/地質調查/,[2,4]],[/出流管制/,[2,4]],[/農業用地變更/,[2,4]],[/海岸/,[3,6]],[/濕地/,[3,6]],[/保安林/,[3,6]],[/水質水量/,[1,3]],[/文化資產/,[2,6]],[/原住民族/,[3,6]],[/都市設計審議/,[3,6]],[/交通影響/,[2,4]],[/禁建限建/,[1,2]],[/建造執照/,[2,4]],[/結構外審/,[1,3]],[/防火避難/,[2,4]],[/綠建築/,[1,3]],[/使用執照/,[2,4]],[/產權登記/,[3,6]],[/確認基地條件/,[1,2]],[/整合所有權人/,[3,12]],[/結構安全性能評估/,[2,4]],[/會商主管機關/,[2,6]],[/區段徵收計畫先經|市地重劃計畫書先經/,[6,12]],[/樁位測定/,[3,6]]];
+function idur(t,k,id){if(id&&CDUR[id])return CDUR[id];for(const [re,d] of IDUR)if(re.test(t))return d;return null}
+function buildDur(PHs,ids,inp,plan){
+ const out=PHs.map(([n,items])=>{const it=items.map(([t,k,l,id])=>({t,k,l,id,d:idur(t,k,id)}));let d=[0,0],tail=false;
+  if(plan){const B={'前置作業':[6,12],'公告徵求意見':[1,1],'規劃與草案研擬':[12,24],'公開展覽':[1,2],'審議':inp.ag=='內政部'?[10,24]:[12,30],'核定發布與後續':[2,6]}[n]||[1,3];d=B.slice();
+   for(const x of it){if(/^辦理(區段徵收|市地重劃|整體開發)/.test(x.t)){x.tail=true;x.d=/區段徵收/.test(x.t)?[36,60]:[24,48];continue}if(x.k!='主案'&&x.d){d=[Math.max(d[0],x.d[0]),Math.max(d[1],x.d[1])]}else if(x.k=='主案'&&x.d&&x.l=='m'){d=[d[0]+x.d[0]*0,d[1]+x.d[1]]}}
+   if(n=='規劃與草案研擬'&&ids.includes('c104'))d=[Math.max(d[0],12),Math.max(d[1],24)]}
+  else{
+   const mains=it.filter(x=>x.k=='主案'&&x.id);const others=it.filter(x=>!(x.k=='主案'&&x.id));
+   // 主案：可平行者取大，其餘依序相加
+   const groups=[];for(const x of mains){const g=groups.find(G=>G.some(y=>PAR.some(([a,b])=>(a==x.id&&b==y.id)||(b==x.id&&a==y.id))));if(g)g.push(x);else groups.push([x])}
+   let ms=[0,0];for(const G of groups){ms[0]+=Math.max(...G.map(x=>x.d[0]));ms[1]+=Math.max(...G.map(x=>x.d[1]))}
+   if(n=='建築執照'){const pre=others.filter(x=>/都市設計審議|交通影響/.test(x.t)&&x.d);const rest=others.filter(x=>!pre.includes(x)&&x.d);
+    const a=pre.length?[Math.max(...pre.map(x=>x.d[0])),Math.max(...pre.map(x=>x.d[1]))]:[0,0];const b=rest.length?[Math.max(...rest.map(x=>x.d[0])),Math.max(...rest.map(x=>x.d[1]))]:[0,0];d=[a[0]+b[0],a[1]+b[1]]}
+   else if(n=='開工與施工'){const fl=inp.fl||0;d=fl?[Math.round(fl*0.9+6),Math.round(fl*1.3+10)]:[12,36];for(const x of others)if(/申報開工/.test(x.t))x.d=d.slice();for(const x of others)if(/出流管制計畫書|水土保持計畫/.test(x.t))x.pre=true}
+   else{const od=others.filter(x=>x.d);const o=od.length?[Math.max(...od.map(x=>x.d[0])),Math.max(...od.map(x=>x.d[1]))]:[0,0];
+    if(n=='使用執照與後續'){const s2=od.reduce((a,x)=>[a[0]+x.d[0],a[1]+x.d[1]],[0,0]);d=s2}else d=[Math.max(ms[0],o[0]),Math.max(ms[1],o[1])]}
+   if(n=='主案審議'&&mains.length&&ms[1]==0)d=[Math.max(d[0],0),Math.max(d[1],0)]}
+  return {n,it,d}});
+ const tot=out.reduce((a,p)=>[a[0]+p.d[0],a[1]+p.d[1]],[0,0]);return {ph:out,tot}}
+// ===== SVG 流程圖 =====
+function txtW(t,fs){let w=0;for(const ch of t)w+=/[\x00-\xff]/.test(ch)?fs*0.58:fs;return w}
+function wrapT(t,maxW,fs){const L=[];let cur='';const P=/[、，。；：）」』？！,.;:)]/;for(const ch of t){if(txtW(cur+ch,fs)>maxW&&cur&&!P.test(ch)){L.push(cur);cur=ch}else cur+=ch}if(cur)L.push(cur);return L}
+function flowSVG(ph,plan){const W=400,RAIL=56,LX=64,LW=92,MX=164,MW=136,RX=310,RW=84,cx=MX+MW/2,FS=12.5,LH=16;const E=[],BG=[];let y=10,lb=0;const segs=[];
+ const T=(x,yy,s,o={})=>`<text x="${x}" y="${yy}" text-anchor="${o.a||'middle'}" font-size="${o.fs||FS}" ${o.w?`font-weight="${o.w}"`:''} fill="${o.c||'var(--ink)'}">${esc(s)}</text>`;
+ const box=(x,yy,w,lines,sub,st)=>{const h=lines.length*LH+(sub?14:0)+14;E.push(`<rect x="${x}" y="${yy}" width="${w}" height="${h}" rx="9" ${st}/>`);lines.forEach((l,i)=>E.push(T(x+w/2,yy+7+LH*(i+1)-4,l,{w:st.includes('main')?600:400})));if(sub)E.push(T(x+w/2,yy+h-8,sub,{fs:11,c:'var(--gold)',w:600}));return h};
+ const arrow=(y1,y2)=>{if(y2-y1>2)E.push(`<path d="M${cx} ${y1}V${y2-1}" class="fl" marker-end="url(#fah)"/>`)};
+ const pill=(yy,s)=>{const w=Math.max(96,txtW(s,13)+40);E.push(`<rect x="${cx-w/2}" y="${yy}" width="${w}" height="32" rx="16" class="fp"/>`+T(cx,yy+21,s,{w:700,c:'light-dark(#fff,#101317)',fs:13}));return 32};
+ const fm=d=>d&&d[1]?(d[0]==d[1]?d[0]+' 個月':d[0]+'–'+d[1]+' 個月'):'';const fs2=d=>d&&d[1]?(d[0]==d[1]?d[0]+' 月':d[0]+'–'+d[1]+' 月'):'';
+ y+=pill(y,'開始');const flowTop=y;
+ ph.forEach((p,pi)=>{const y0=y;
+  const seqRe=/都市設計審議|交通影響|建造執照/;const isSeq=x=>!plan&&p.n=='建築執照'&&seqRe.test(x.t);
+  let mains=p.it.filter(x=>x.k!='連動'||isSeq(x));const pars=p.it.filter(x=>x.k=='連動'&&!isSeq(x));
+  if(!mains.length)mains=[{t:p.n,k:'評估',d:null,ph:true}];
+  if(!plan&&p.n=='建築執照')mains.sort((a,b)=>(/建造執照/.test(a.t)?1:0)-(/建造執照/.test(b.t)?1:0));
+  let firstMid=null;const top0=y;
+  mains.forEach(x=>{const nm=x.k=='主案'&&x.id?x.t.split('：')[0]:x.t.split('；')[0];const lines=wrapT(nm,MW-16,FS).slice(0,4);
+   arrow(y,y+20);y+=20;const st=x.k=='主案'?'class="fn main"':x.ph?'class="fn ph"':'class="fn"';
+   const h=box(MX,y,MW,lines,x.tail?'另計':'',st);const mid=y+h/2;if(firstMid==null)firstMid=mid;y+=h;
+   const rev=(x.k=='主案'&&x.id&&x.id!='c331')||/建造執照/.test(x.t)||(plan&&p.n=='審議'&&x.k=='主案'&&x.l!='m');
+   if(rev&&!x.tail){const q=/建造執照/.test(x.t)?'審查合格？':'審議通過？';arrow(y,y+16);y+=16;const dh=46,dw=116,dy=y+dh/2;
+    E.push(`<path d="M${cx} ${y}L${cx+dw/2} ${dy}L${cx} ${y+dh}L${cx-dw/2} ${dy}Z" class="fd"/>`+T(cx,dy+4,q,{fs:12,w:700}));
+    const bh=40,by=dy-bh/2;E.push(`<path d="M${cx+dw/2} ${dy}H${RX-1}" class="fl" marker-end="url(#fah)"/>`+T(cx+dw/2+11,dy-5,'否',{fs:11.5,w:700,c:'var(--bad)'}));
+    E.push(`<rect x="${RX}" y="${by}" width="${RW}" height="${bh}" rx="9" class="fn no"/>`+T(RX+RW/2,by+17,'補正、修正',{fs:12})+T(RX+RW/2,by+32,'後再審',{fs:11,c:'var(--mute)'}));
+    E.push(`<path d="M${RX+RW/2} ${by}V${mid}H${MX+MW+1}" class="fl lp" marker-end="url(#fah)"/>`);
+    y+=dh;E.push(T(cx+11,y+13,'是',{fs:11.5,w:700,c:'var(--ok)'}))}
+  });
+  if(pars.length){let py=Math.max(top0+20,lb+10);const stubs=[];E.push(T(LX,py+10,'∥ 平行辦理',{fs:11,a:'start',w:700,c:'var(--warn)'}));py+=16;
+   pars.forEach(x=>{const lines=wrapT(x.t.replace('：會商主管機關','')+(x.l=='m'?'（可能）':''),LW-10,11.5).slice(0,4);const h=lines.length*14+10;
+    E.push(`<rect x="${LX}" y="${py}" width="${LW}" height="${h}" rx="8" class="fn par"/>`);lines.forEach((l,i)=>E.push(T(LX+LW/2,py+5+14*(i+1)-3,l,{fs:11.5})));
+    stubs.push(py+h/2);py+=h+6});
+   const bx=LX+LW+4,ys=[...stubs,firstMid];E.push(`<path d="M${bx} ${Math.min(...ys)}V${Math.max(...ys)}" class="fl dsh"/>`);stubs.forEach(s=>E.push(`<path d="M${LX+LW} ${s}H${bx}" class="fl dsh"/>`));E.push(`<path d="M${bx} ${firstMid}H${MX-1}" class="fl dsh" marker-end="url(#fah2)"/>`);
+   lb=py;if(lb>y)y=lb}
+  // 時間軸標籤所需高度
+  const nl=wrapT(p.n,RAIL-10,11.5).slice(0,4);const need=22+nl.length*14+16+10;if(y-y0<need)y=y0+need;
+  segs.push({i:pi,n:p.n,d:p.d,y0,y1:y+6,nl});y+=6;
+ });
+ const flowBot=y;arrow(y,y+18);y+=18;y+=pill(y,plan?'核定發布實施':'取得使用執照');y+=8;
+ // 階段底色與時間軸
+ segs.forEach((g,k)=>{if(k%2==0)BG.push(`<rect x="0" y="${g.y0}" width="${W}" height="${g.y1-g.y0}" class="fbg"/>`);
+  if(k)BG.push(`<path d="M0 ${g.y0}H${W}" class="fsep"/>`);
+  const ty=g.y0+20;BG.push(T(6,ty,String(g.i+1).padStart(2,'0'),{a:'start',fs:15,w:700,c:'var(--gold)'}));
+  g.nl.forEach((l,i)=>BG.push(T(6,ty+16+i*14,l,{a:'start',fs:11.5,w:600})));
+  if(g.d&&g.d[1])BG.push(T(6,ty+16+g.nl.length*14+4,fs2(g.d),{a:'start',fs:10.5,c:'var(--mute)',w:600}));
+  BG.push(`<circle cx="${RAIL}" cy="${g.y0+14}" r="3.5" class="fdot"/>`)});
+ BG.push(`<path d="M${RAIL} ${flowTop}V${flowBot}" class="frail"/>`);
+ return `<svg class="fsvg" viewBox="0 0 ${W} ${y}" role="img" aria-label="辦理流程圖"><defs><marker id="fah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker><marker id="fah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--warn)"/></marker></defs>${BG.join('')}${E.join('')}</svg>`}
+function flowChart(PHs,ids,inp,plan){const {ph,tot}=buildDur(PHs,ids,inp,plan);const fm=d=>d&&d[1]?(d[0]==d[1]?d[0]+' 個月':d[0]+'–'+d[1]+' 個月'):'—';
+ const yr=v=>fmt(v/12,1);const mid=p=>(p.d[0]+p.d[1])/2;const T=ph.reduce((a,p)=>a+mid(p),0)||1;let acc=0;
+ const gantt=`<div class="gantt">${ph.map(p=>{const w=mid(p)/T*100,l=acc/T*100;acc+=mid(p);return `<div class="gr"><span class="gl">${esc(p.n)}</span><span class="gt"><i style="left:${l.toFixed(1)}%;width:${Math.max(w,1.5).toFixed(1)}%"></i></span><span class="gd">${p.d[1]?fm(p.d):'—'}</span></div>`}).join('')}</div>`;
+ const tails=ph.flatMap(p=>p.it.filter(x=>x.tail));
+ const box=x=>{const [nm,steps]=x.k=='主案'&&x.id?[x.t.split('：')[0],x.t.slice(x.t.indexOf('：')+1)]:[x.t,''];
+  return `<div class="fc-box ${x.k=='主案'?'main':x.k=='建管'?'bm':'ev'}"><div class="fc-bt"><span>${esc(nm)}</span>${x.d&&x.d[1]&&!x.tail?`<em>${fm(x.d)}</em>`:x.tail?'<em>另計</em>':''}</div>${steps?`<div class="fc-st">${steps.split(' → ').map(esc).join('<b>›</b>')}</div>`:''}</div>`};
+ const chip=x=>`<div class="fc-par${x.l=='m'?' maybe':''}"><span>∥ ${esc(x.t)}${x.l=='m'?'（可能）':''}</span>${x.d&&x.d[1]?`<em>${fm(x.d)}</em>`:''}</div>`;
+ const flow=`<div class="fc">${ph.map((p,i)=>{const seqRe=/都市設計審議|交通影響|建造執照/;const isSeq=x=>!plan&&p.n=='建築執照'&&seqRe.test(x.t);const mains=p.it.filter(x=>x.k!='連動'||isSeq(x)).sort((a,b)=>isSeq(a)&&isSeq(b)?(/建造執照/.test(a.t)?1:0)-(/建造執照/.test(b.t)?1:0):0),pars=p.it.filter(x=>x.k=='連動'&&!isSeq(x));
+  return `${i?'<div class="fc-ar" aria-hidden="true"></div>':''}<div class="fc-ph"><div class="fc-h"><span class="fc-no">${i+1}</span><b>${esc(p.n)}</b><span class="fc-d">${p.d[1]?'約 '+fm(p.d):''}</span></div>${mains.map(box).join('')}${pars.length?`<div class="fc-pl">平行辦理</div>${pars.map(chip).join('')}`:''}</div>`}).join('')}</div>`;
+ return `<div class="fc-sum"><div><span class="small">預估總時程</span><br><b>約 ${tot[0]}–${tot[1]} 個月</b><span class="small">（約 ${yr(tot[0])}–${yr(tot[1])} 年）</span></div><div class="small" style="max-width:24em">${plan?'自前置作業至核定發布':'自前置評估至取得使用執照'}；各階段依序相加，「平行辦理」項目與主案同時進行，取較長者。${tails.length?'整體開發的徵收或重劃執行另計。':''}</div></div>${gantt}${flowSVG(ph,plan)}<details class="fcd"><summary>各階段明細與步驟</summary>${flow}</details>
+ <p class="small">時程為實務經驗參考值，實際依案件規模、爭議程度、補正次數與審議排程而異；都更、都審聯席或環評與主案平行時可縮短。</p>`}
+function caseStep3(idsIn){const ids=(idsIn||SEL).slice();if(!ids.length)return '';
+ ids.sort((a,b)=>(STAGE[a]??(9+CASES.findIndex(c=>c.id==a)/100))-(STAGE[b]??(9+CASES.findIndex(c=>c.id==b)/100)));
+ const mergeH=ids.includes('c412')&&ids.includes('c414');const ids2=mergeH?ids.filter(i=>i!='c414'):ids;const L=ids2.map(i=>CASES.find(c=>c.id==i));const s=SITE||{urban:true,non:false,zones:[],nuz:[],nuu:[],es:[],dists:[],area:0,city:C};const city=s.city||C;
+ const inp=caseInputs();const isP=!!s.plan;const T=isP?planTriggers(ids,s,inp):mergeT(ids,s,inp);const notes=caseNotes(ids);
+ const urb=ids.some(i=>URB.includes(i));const cmp=ids.includes('c422')&&urb;
+ const LV={y:['應辦理','var(--bad)'],m:['可能需辦理','var(--warn)'],n:['未觸發','var(--ok)']};
+ const row=t=>`<li><b>${esc(t[1])}</b><span class="tag" style="color:${LV[t[2]][1]}">${LV[t[2]][0]}</span><br><span class="small">${esc(t[3])}｜依據：${esc(t[4])}</span></li>`;
+ const trg=T5G.map(g=>{const G=T.filter(t=>t[0]==g&&t[2]!='n');return G.length?`<div class="grp"><h4>${esc(g)}</h4><ul class="urul trg">${G.map(row).join('')}</ul></div>`:''}).join('');
+ const off=T.filter(t=>t[2]=='n');
+ const cnt={y:T.filter(t=>t[2]=='y').length,m:T.filter(t=>t[2]=='m').length};
+ const PA=isP?planAgText(inp.ag):null;
+ const caseBox=c=>{const [ok,why]=caseOK(c,SITE);return `<div class="grp"><h4>第${'一二三四'[c.c-1]}類｜${esc(c.g)}</h4><b>${esc(c.n)}</b>${why?` <span class="small" style="color:var(--warn)">${esc(why)}</span>`:''}<dl class="kv" style="margin-top:6px;font-size:14px"><dt>法源</dt><dd>${esc(c.law)}</dd><dt>主辦</dt><dd>${esc(PA&&PA[c.id]?PA[c.id][0]:c.ag)}</dd><dt>審查</dt><dd>${esc(PA&&PA[c.id]?PA[c.id][1]:c.rv)}</dd>${c.tip?`<dt>要點</dt><dd>${esc(c.tip)}</dd>`:''}</dl>${c.dual?`<div class="scroll" style="margin-top:6px"><table class="sum"><thead><tr><th>區域計畫法（現制）</th><th>國土計畫法（新制）</th></tr></thead><tbody><tr><td>${esc(c.dual.r)}</td><td>${esc(c.dual.k)}</td></tr></tbody></table></div><p class="small" style="margin:4px 0 0">功能分區圖應於 120 年（2031）4 月 30 日前公告；公告前適用區域計畫法。</p>`:''}</div>`};
+ const CR=(isP?planRules(ids,s,inp):[]).concat(centralRules(ids));const cities=isP?[...new Set(s.pa.map(p=>p.city))]:[city];const LR=cities.flatMap(c=>localRules(ids,c).map(([t,x])=>[cities.length>1?(LOCAL[c]||CITY[c]).name+'｜'+t:t,x]));const LC=cities.some(c=>LOCAL[c])?LOCAL[cities.find(c=>LOCAL[c])]:null;const nm=cities.map(c=>(LOCAL[c]||UR6[c]||CITY[c]||{}).name).join('、')||'本縣市';const miss=cities.filter(c=>!LOCAL[c]&&!localRules(ids,c).length).map(c=>CITY[c].name);
+ const PHs=isP?planFlow(ids,T,inp,s):flowPhases(ids2,T);
+ const K=new Set(['全部','其他']);const h=i=>ids.includes(i);if(h('c401')||h('c402'))K.add('劃定');if(h('c411'))K.add('事業概要');if(h('c412')||h('c414'))K.add('事業計畫');if(h('c413')||h('c414'))K.add('權利變換');if(h('c422'))K.add('危老');
+ const tc=[];if(isP||ids.some(i=>RZ.includes(i)||['c113','c311','c312'].includes(i)))tc.push(CTPL.plan);if(L.some(c=>c.c==2))tc.push(CTPL.nu);if(T.some(t=>t[1].startsWith('出流')&&t[2]!='n'))tc.push(CTPL.out);if(urb||h('c422')||h('c421'))tc.push(CTPL.ur);
+ const tl=[...((LC&&LC.tpl)||[]),...(UR6[city]&&(urb||h('c422')||h('c421'))?UR6[city].tpl:[])].filter(t=>K.has(t[2]));
+ const lk=(n,u)=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`;
+ return `<div class="catcard"><h3 class="subh" style="margin-top:4px">${cmp?'都更與危老比較評估':'主案：'+L.map(c=>esc(c.n)+(mergeH&&c.id=='c412'?'（實施方式：協議合建）':'')).join('、')}</h3>${cmp?`<p style="margin:4px 0">都更路徑：${L.filter(c=>c.id!='c422').map(c=>esc(c.n)).join(' → ')}<br>或 危老路徑：危老重建計畫（二擇一）</p>`:''}
+  ${notes.length?`<ul class="urul" style="margin-top:6px">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+  ${cmp?`<div class="scroll"><table class="sum"><thead><tr><th>項目</th><th>都市更新</th><th>危老重建</th></tr></thead><tbody>${CMP.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</div>
+<!--§--><h3 class="subh">中央規範</h3><div><div class="grps">${L.map(caseBox).join('')}</div>
+  ${CR.map(([t,x])=>`<details class="ccard"><summary><b>${esc(t)}</b></summary>${x}</details>`).join('')}
+  <h4 style="margin:12px 0 4px">連動審議檢核　<span class="small"><b style="color:var(--bad)">應辦理 ${cnt.y}</b>、<b style="color:var(--warn)">可能 ${cnt.m}</b></span></h4>
+  <div class="grps">${trg||'<p class="small">無觸發項目。</p>'}</div>
+  ${off.length?`<details><summary>未觸發 ${off.length} 項</summary><ul class="urul trg">${off.map(row).join('')}</ul></details>`:''}
+  ${isP?`<p class="small">依計畫區圖資與 Step 2 計畫條件判斷；計畫區尺度的敏感區多為「可能需辦理」，實際視變更區位而定。</p>`:`<p class="small">依圖資標籤與輸入規模自動判斷，門檻請向主管機關確認；山崩與地滑、原住民保留地、優良農地等無圖資項目不會自動觸發。輸入：面積 ${fmt(inp.area)} ㎡、${esc((USES.find(u=>u[0]==inp.use)||[])[1]||'')}${inp.fl?'、地上 '+inp.fl+' 層':''}${inp.h?'、高度約 '+fmt(inp.h,1)+' m':''}${inp.fa?'、樓地板約 '+fmt(inp.fa)+' ㎡':''}。</p>`}</div>
+<!--§--><h3 class="subh">地方規範｜${esc(nm)}</h3><div>${LR.length?LR.map(([t,x],i)=>`<details class="ccard" ${i<2?'open':''}><summary><b>${esc(t)}</b></summary>${x}</details>`).join(''):`<p class="small" style="margin:4px 0">${LC?'所選程序沒有對應的地方規範項目。':'本縣市地方規範尚未整理（目前完成新竹市、桃園市；都更部分另有六都）。'}</p>`}${LR.length&&miss.length?`<p class="small" style="margin:4px 0">${esc(miss.join('、'))}地方規範尚未整理。</p>`:''}
+  <p class="small">整理日期 115.12.15，以各縣市法規原文為準。</p></div>
+<!--§--><div>${flowChart(PHs,ids,inp,isP)}</div>
+<!--§--><div><h4 style="margin:4px 0">範本與書表</h4>${tc.length||tl.length?`<ul class="urul">${tc.map(([n,u])=>lk(n,u)).join('')}${tl.map(([n,u])=>lk(n,u)).join('')}</ul>`:'<p class="small">所選程序尚無整理範本。</p>'}
+  <h4 style="margin:10px 0 0">案例</h4>${caseCases(ids)}</div>`}
+function loadPlans(s0){const s=s0||SITE;if(!s||s.plans||s.manual||(!s.lots.length&&!s.plan))return;
+ const job=s.plan?Promise.all(s.pa.map(async p=>({name:p.nm,list:(await allCases(p.city))[p.ac]||[]}))):C=='tp'?Promise.all([loadCases(s.dists[0]),loadCases('全市')]).then(([a,b])=>[{name:s.dists[0],list:a},{name:'全市',list:b}]):Promise.all((s.acs||[]).map(async ac=>({name:M.plans[ac]||ac,list:await loadCases(ac)})));
+ job.then(r=>{s.plans=r;if(SITE===s||(RES&&RES.ps===s))renderRes()}).catch(()=>{s.plans=[]})}
+function packGrps(){document.querySelectorAll('#qpick .grps,#res .grps').forEach(g=>{
+ let it=g.dataset.pk?[...g.querySelectorAll(':scope>.gcol>*,:scope>:not(.gcol)')]:[...g.children];
+ if(!g.dataset.pk){it.forEach((e,i)=>e.dataset.o=i);g.dataset.pk='1'}
+ it.sort((a,b)=>a.dataset.o-b.dataset.o);g.classList.remove('two');g.replaceChildren(...it);
+ if(g.clientWidth<470||it.length<2)return;
+ const hs=it.map(e=>e.offsetHeight||40),c=[0,1].map(()=>{const d=document.createElement('div');d.className='gcol';return d}),h=[0,0];
+ it.forEach((e,i)=>{const k=h[0]<=h[1]?0:1;c[k].appendChild(e);h[k]+=hs[i]+8});
+ g.replaceChildren(...c);g.classList.add('two')})}
+{let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(packGrps,150)});
+ addEventListener('DOMContentLoaded',()=>['#qpick','#res'].forEach(q=>{const el=document.querySelector(q);el&&new MutationObserver(()=>requestAnimationFrame(packGrps)).observe(el,{childList:true})}))}
+// ---- 計畫區定位（通盤檢討、主細拆離、新訂擴大等計畫類案件） ----
+let PAIDX=null,PPICK=[];
+async function paIndex(){if(!PAIDX)PAIDX=await J('data/pa_index.json');return PAIDX}
+async function allCases(c){const cc=ccache[c];if(!cc.__all)cc.__all=await J(CITY[c].base+'c/all.json').catch(()=>({}));return cc.__all}
+const paBase=n=>n.replace(/[（(][^（()）]*部分[)）]/g,'').replace(/\s/g,'');
+const MUNI=['tp','nt','ty','tc','tn','ks'];
+function planKind(nm){return /特定區/.test(nm)?'特定區計畫':(/鄉/.test(nm)&&!/市/.test(nm))?'鄉街計畫':'市鎮計畫'}
+function planAgency(pa){const cs=[...new Set(pa.map(p=>p.city))];const k=planKind(pa[0].nm);const c=cs[0];
+ if(cs.length>1&&new Set(pa.map(p=>paBase(p.nm))).size==1)return ['內政部','跨直轄市、縣（市）之特定區計畫，實務上由內政部擬定（都市計畫法 §13、§14），請以計畫書確認'];
+ if(k=='特定區計畫')return [MUNI.includes(c)?'直轄市政府':'縣（市）政府','特定區計畫由直轄市、縣（市）政府擬定，必要時得由內政部擬定（§13、§14），請以計畫書確認'];
+ if(MUNI.includes(c)||['kl','hc','cy'].includes(c))return [MUNI.includes(c)?'直轄市政府':'縣（市）政府','市計畫由直轄市、市政府擬定（§13）'];
+ return ['縣（市）政府','鎮、縣轄市及鄉街計畫依 §13 由公所擬定，必要時得由縣政府擬定；實務上多由縣政府辦理，請以計畫書確認']}
+const ZCAT=[['住宅區',/住宅區|住宅/],['商業區',/商業區/],['工業區',/工業區|產業專用/],['農業區',/農業區/],['保護區',/保護區/],['風景區、河川區等',/風景區|河川|行水|水域|海域/],['公共設施用地',/用地$|公園|綠地|廣場|兒童遊樂|停車場|道路/],['其他分區',/./]];
+function zoneCat(zl){const o=ZCAT.map(([n])=>[n,0]);for(const [z,v] of zl){const i=ZCAT.findIndex(([,re])=>re.test(z));o[i][1]+=v}return o.filter(x=>x[1]>0)}
+const PARKRE=/公園|綠地|廣場|兒童遊樂|體育場/;
+const NONDEV=/農業區|保護區|風景區|河川|行水區|水域|海域/;
+function commCap(pop){const T=[[30000,.45],[100000,.5],[200000,.55],[500000,.6],[1500000,.65],[Infinity,.7]];let prev=0,ha=0;for(const [u,r] of T){if(pop<=prev)break;ha+=(Math.min(pop,u)-prev)/1000*r;prev=u}return ha}
+function planStats(s){const A=s.area||1;const park=s.zl.filter(([z])=>PARKRE.test(z)).reduce((a,x)=>a+x[1],0);const pub=(zoneCat(s.zl).find(x=>x[0]=='公共設施用地')||[0,0])[1];
+ const dev=s.zl.filter(([z])=>!NONDEV.test(z)).reduce((a,x)=>a+x[1],0);const com=s.zl.filter(([z])=>/商業區/.test(z)).reduce((a,x)=>a+x[1],0);
+ return {A,park,pub,dev,com}}
+function planPicker(){return `<div class="catcard"><h3>以計畫區定位</h3><div class="scope">通盤檢討、主細拆離、新訂擴大等計畫類案件用；可跨縣市加入多個計畫區</div>
+ <div class="search" style="margin:8px 0 0"><div><label for="pcity">縣市</label><select id="pcity"><option>載入中…</option></select></div>
+ <div><label for="pplan">都市計畫區</label><select id="pplan"></select></div>
+ <div class="full"><button type="button" class="go" id="padd" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">加入</button></div></div>
+ <div id="ppick" style="margin-top:8px"></div>
+ <p class="small" style="margin:6px 0 0">臺北市為單一都市計畫，請改用地號定位。</p></div>`}
+async function paInit(){const pc=$('#pcity');if(!pc)return;let idx;try{idx=await paIndex()}catch(e){pc.innerHTML='<option>計畫區清單載入失敗</option>';return}
+ const cs=[...new Set(idx.map(x=>x[0]))].filter(c=>CITY[c]);pc.innerHTML=cs.map(c=>`<option value="${c}">${esc(CITY[c].name)}</option>`).join('');if(cs.includes(C))pc.value=C;
+ const fillP=()=>{const L=idx.filter(x=>x[0]==pc.value).sort((a,b)=>a[2].localeCompare(b[2],'zh-Hant'));$('#pplan').innerHTML=L.map(x=>`<option value="${x[1]}">${esc(x[2])}（約 ${fmt(x[3],1)} 公頃）</option>`).join('')};
+ const draw=()=>{const nm=([c,ac])=>(idx.find(x=>x[0]==c&&x[1]==ac)||[,,ac])[2];
+  const sib=idx.filter(x=>PPICK.some(p=>paBase(nm(p))==paBase(x[2])&&p[0]!=x[0])&&!PPICK.some(p=>p[0]==x[0]&&p[1]==x[1]));
+  $('#ppick').innerHTML=(PPICK.length?`<div class="recent">${PPICK.map((p,i)=>`<button type="button" class="chip" data-rm="${i}">${esc(CITY[p[0]].name)}｜${esc(nm(p))} ✕</button>`).join('')}</div>`:'<p class="small" style="margin:0">尚未加入計畫區。</p>')+
+   (sib.length?`<p class="small" style="margin:6px 0 0">同一計畫跨縣市：${sib.map(x=>`<button type="button" class="back" data-sib="${x[0]}|${x[1]}" style="min-height:28px;padding:0">一併加入${esc(CITY[x[0]].name)}部分</button>`).join('、')}</p>`:'');
+};
+ fillP();draw();pc.onchange=fillP;
+ $('#padd').onclick=()=>{const ac=$('#pplan').value;if(ac&&!PPICK.some(p=>p[0]==pc.value&&p[1]==ac))PPICK.push([pc.value,ac]);draw()};
+ $('#ppick').onclick=e=>{const r=e.target.closest('[data-rm]');if(r){PPICK.splice(+r.dataset.rm,1);draw();return}const b=e.target.closest('[data-sib]');if(b){PPICK.push(b.dataset.sib.split('|'));draw()}};
+}
+async function buildPlanSite(picks){const pa=[];
+ for(const [c,ac] of picks){const [m,P]=await Promise.all([getMeta(c),J(CITY[c].base+'pa.json')]);const a=P[ac];if(!a)continue;
+  pa.push({city:c,ac,nm:(m.plans||{})[ac]||a.nm,n:a.n,a:a.a,d:a.d,z:a.z,o:a.o,esn:a.es.map(e=>[(m.es[e[0]]||{}).name||'',e[1],e[2]])})}
+ if(!pa.length)throw new Error('none');
+ const area=pa.reduce((x,p)=>x+p.a,0);const zm={},em={},dm={},own=[0,0,0,0];
+ pa.forEach(p=>{p.z.forEach(([z,v])=>zm[z]=(zm[z]||0)+v);p.esn.forEach(([n,k,v])=>{if(!n)return;const o=em[n]||(em[n]=[0,0]);o[0]+=k;o[1]+=v});p.d.forEach(([d,v])=>dm[d]=(dm[d]||0)+v);p.o.forEach((v,i)=>own[i]+=v)});
+ const zl=Object.entries(zm).sort((a,b)=>b[1]-a[1]);const el=Object.entries(em).filter(x=>x[1][1]>=Math.min(1000,area*1e-4)).sort((a,b)=>b[1][1]-a[1][1]);
+ return {plan:true,pa,city:pa[0].city,cname:[...new Set(pa.map(p=>CITY[p.city].name))].join('、'),dists:Object.entries(dm).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),sec:'',lots:[],rows:[],area,fa:0,zl,zones:zl.map(x=>x[0]),nuz:[],nuu:[],el,es:el.map(x=>x[0]),own,urban:true,non:false,npark:false,noLayer:0,acs:[],esChk:[]}}
+function planStep1(s){const ha=v=>fmt(v/1e4,1);const pct=v=>fmt(v/s.area*100,1)+'%';const [ag,agw]=planAgency(s.pa);const st=planStats(s);
+ const pill=(x,c)=>`<span class="pill" style="background:${c}">${esc(x)}</span>`;
+ const hit=s.el.map(([n,[k,v]])=>pill(n+' '+ha(v)+' 公頃（'+pct(v)+'）','light-dark(#f5e3df,#3a2120)')).join('')+(s.dists.some(d=>INDIG.includes(d))?pill('原住民族地區（須確認是否屬原住民族土地）','light-dark(#e4eaf2,#1e2838)'):'');
+ const zc=zoneCat(s.zl);
+ return `<dl class="kv"><dt>計畫名稱</dt><dd>${s.pa.map(p=>`<b>${esc(p.nm)}</b> <span class="small">${esc(CITY[p.city].name)}｜約 ${ha(p.a)} 公頃｜${fmt(p.n)} 筆</span>`).join('<br>')}</dd>
+ <dt>計畫類型</dt><dd>${esc(planKind(s.pa[0].nm))}｜擬定機關推定：<b>${esc(ag)}</b><br><span class="small">${esc(agw)}；可於開發構想修改。</span></dd>
+ <dt>行政區域</dt><dd>${esc(s.cname)}｜${esc(s.dists.join('、'))}</dd>
+ <dt>登記面積</dt><dd>${ha(s.area)} 公頃 <span class="small">（地籍加總，非計畫書之計畫面積）</span></dd></dl>
+ <div class="scroll"><table class="sum"><thead><tr><th>分區組成</th><th style="text-align:right">公頃</th><th style="text-align:right">比例</th></tr></thead><tbody>${zc.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="num">${ha(v)}</td><td class="num">${pct(v)}</td></tr>`).join('')}</tbody></table></div>
+ <details style="margin:4px 0 8px"><summary class="small">全部分區與用地（${s.zl.length} 項）</summary><div class="scroll"><table class="sum"><tbody>${s.zl.map(([z,v])=>`<tr><td>${esc(z)}</td><td class="num">${ha(v)}</td><td class="num">${pct(v)}</td></tr>`).join('')}</tbody></table></div></details>
+ <dl class="kv"><dt>公私有別</dt><dd>${OWN.map((n,i)=>s.own[i]?`${n=='—'?'權屬未載':n} ${ha(s.own[i])} 公頃（${pct(s.own[i])}）`:'').filter(Boolean).join('、')}</dd>
+ <dt>公設比例</dt><dd>公共設施用地 ${pct(st.pub)}；公園、綠地、廣場、兒童遊樂場、體育場 ${pct(st.park)}<span class="small">（都市計畫法 §45：不得少於全部計畫面積 10%）</span></dd></dl><p class="small" style="margin:4px 0">面積依地籍逐筆套疊加總，跨分區地號以全筆面積計，僅供概估；正式數字以計畫書為準。</p>`}
+function planEnv(s){const ha=v=>fmt(v/1e4,1);const pct=v=>fmt(v/s.area*100,1)+'%';const pill=(x,c)=>`<span class="pill" style="background:${c}">${esc(x)}</span>`;
+ const hit=s.el.map(([n,[k,v]])=>pill(n+' '+ha(v)+' 公頃（'+pct(v)+'）','light-dark(#f5e3df,#3a2120)')).join('')+(s.dists.some(d=>INDIG.includes(d))?pill('原住民族地區（須確認是否屬原住民族土地）','light-dark(#e4eaf2,#1e2838)'):'');
+ return `<dl class="kv" style="margin-top:10px"><dt>涉及</dt><dd>${hit||'<span class="small">無（未落入已比對圖層）</span>'}</dd>
+ <dt>尚須確認</dt><dd><span class="small">計畫區尺度請以涵蓋之鄉鎮市區（${esc(s.dists.slice(0,6).join('、'))}${s.dists.length>6?'等':''}）向環境敏感地區單一窗口查詢應查項目；山崩與地滑、優良農地等無圖資項目需另查。</span></dd></dl>
+ <p class="small" style="margin:4px 0">面積依地籍逐筆套疊加總，部分落入圖層的地號以全筆面積計，僅供概估。</p>`}
+function planCond(s){const [ag]=planAgency(s.pa);const AG=['內政部','直轄市政府','縣（市）政府','鄉（鎮、市）公所'];
+ return `<div class="catcard" style="margin-top:12px"><h3>計畫條件</h3><div class="search" style="margin:6px 0 0">
+ <div><label for="pa_a">計畫面積（公頃）</label><input id="pa_a" inputmode="decimal" value="${(s.area/1e4).toFixed(1)}"></div>
+ <div><label for="pa_p">計畫人口（人）</label><input id="pa_p" inputmode="numeric" placeholder="例：120000"></div>
+ <div class="full"><label for="pa_g">擬定機關</label><select id="pa_g">${AG.map(a=>`<option${a==ag?' selected':''}>${a}</option>`).join('')}</select></div>
+ <div class="full"><label>計畫內容</label><div class="recent"><label class="chk"><input type="checkbox" id="pa_x">擴大計畫範圍</label><label class="chk"><input type="checkbox" id="pa_f">農業區、保護區變更為可建築用地</label><label class="chk"><input type="checkbox" id="pa_d">劃設整體開發區</label></div></div>
+ <div><label for="pa_xa">擴大面積（公頃）</label><input id="pa_xa" inputmode="decimal" placeholder="勾選擴大時填"></div>
+ <div><label for="pa_fa">農保變更面積（公頃）</label><input id="pa_fa" inputmode="decimal" placeholder="單一區塊最大面積"></div>
+ <div><label for="pa_dm">整體開發方式</label><select id="pa_dm"><option value="">—</option><option>區段徵收</option><option>市地重劃</option><option>其他（捐贈、回饋）</option></select></div>
+ <div><label for="pa_da">整體開發面積（公頃）</label><input id="pa_da" inputmode="decimal" placeholder="單一開發區面積"></div></div></div>`}
+function planInputs(){const n=q=>{const e=$(q);const x=parseFloat(String(e&&e.value||'').replace(/,/g,''));return isFinite(x)?x:0};const c=q=>!!($(q)&&$(q).checked);
+ const o={plan:true,A:n('#pa_a')||(SITE&&SITE.area?SITE.area/1e4:0),pop:n('#pa_p'),ag:($('#pa_g')||{}).value||(SITE&&SITE.pa?planAgency(SITE.pa)[0]:''),x:c('#pa_x'),f:c('#pa_f'),d:c('#pa_d'),xa:n('#pa_xa'),fa:n('#pa_fa'),dm:($('#pa_dm')||{}).value||'',da:n('#pa_da')};
+ if(o.dm)o.d=true;o.big=Math.max(o.x?o.xa:0,o.f?o.fa:0,o.d?o.da:0);o.area=o.big*1e4;o.use='';o.fl=0;o.h=0;o.fa_=0;return o}
+function planTriggers(ids,s,inp){const out=[];const P=(g,n,l,w,b)=>out.push([g,n,l,w,b]);const E=re=>s.el.filter(([n])=>re.test(n));
+ const es=L=>L.map(([n,[k,v]])=>n+'（約 '+fmt(v/1e4,1)+' 公頃）').join('、');
+ P(T5G[0],'國土計畫指導與國土功能分區','y','基本調查須納入全國及直轄市、縣（市）國土計畫指導事項（辦法 §5 第 1 款）；都市計畫地區原則劃為城鄉發展地區第一類，部分農業區可能劃為農業發展地區第五類。','國土計畫法；都市計畫定期通盤檢討實施辦法 §5、§6、§14 第 2 款');
+ {let l='n',w='通盤檢討屬計畫行為，本身不是認定標準所列開發行為；計畫區內個別開發另依認定標準判斷。';
+  if(inp.d&&/區段徵收|市地重劃/.test(inp.dm)){l='y';w='整體開發區以'+inp.dm+'開發：應於細部計畫核定前實施環評（認定標準 §25；已完成公共設施或整地者可免）。'}
+  else if(inp.x||inp.d){l='m';w='擴大範圍或整體開發區後續如以區段徵收、市地重劃開發，須於細部計畫核定前實施環評（§25）。'}
+  P(T5G[0],'環境影響評估',l,w,'開發行為應實施環境影響評估細目及範圍認定標準（115.02.05）')}
+ {let l='n',w='未勾選擴大範圍、農保變更或整體開發。';
+  if(inp.x||inp.f||inp.d){if(inp.big>=1){l='y';w='土地使用變更單一區塊 ≥ 1 公頃（擴大範圍，或農業區、保護區、公設用地變更為可建築用地），出流管制規劃書須於計畫核定前取得核定（§3）；後續開發 ≥ 1 公頃，或都市計畫區新建建築 ≥ 0.2 公頃，另辦計畫書（§2、§2-1）。'}else{l='m';w='變更面積未填或未達 1 公頃；單一區塊 ≥ 1 公頃者須於計畫核定前取得出流管制規劃書核定。'}}
+  P(T5G[0],'出流管制規劃書／計畫書',l,w,'水利法 §83-7、§83-8；出流管制計畫書與規劃書審核監督及免辦認定辦法 §2、§2-1、§3（114.09.03 修正）')}
+ {const L=E(/山坡地|特定水土保持/);P(T5G[0],'山坡地水土保持規劃／計畫',L.length?'m':'n',L.length?'計畫區涉及 '+es(L)+'：通檢應檢討坡度與開發適宜性；變更為可建築用地或整體開發區位於山坡地者，開發時須擬具水土保持計畫。':'計畫區未落入山坡地圖資。','水土保持法 §12；山坡地保育利用條例')}
+ {const L=E(/地質敏感|活動斷層|地下水補注|地質遺跡|山崩/);P(T5G[0],'基地地質調查與地質安全評估',L.length?'m':'n',L.length?'計畫區涉及 '+es(L)+'：整體開發區或變更為可建築用地位於地質敏感區者，開發時須辦基地地質調查及地質安全評估。':'未落入已比對之地質敏感區圖層（山崩與地滑未比對）。','地質法 §8')}
+ {const L=E(/淹水|土石流|海嘯|坡地災害/);P(T5G[0],'災害潛勢與防災計畫','y',(L.length?'計畫區涉及 '+es(L)+'。':'')+'基本調查須分析災害潛勢，並研擬避難場所、救災路線、滯洪與火災延燒防止等防災計畫。','都市計畫定期通盤檢討實施辦法 §5 第 3 款、§6～§8')}
+ {const ag=s.zones.some(z=>/農業區|保護區/.test(z));let l='n',w=[];
+  if(inp.x){l='y';w.push('擴大範圍納入非都市土地農業用地者，須先徵得農業主管機關同意（農業發展條例 §10）。')}
+  if(inp.f){l='y';w.push('農業區、保護區變更為可建築用地，依農業發展條例 §12 繳交回饋金，並依審議規範回饋。')}
+  if(l=='n'&&ag){l='m';w.push('計畫區含農業區或保護區，通檢如變更其使用須辦理農業用地變更審查與回饋。')}
+  if(l!='n')P(T5G[0],'農業用地變更使用審查與回饋金',l,w.join(' '),'農業發展條例 §10、§12')}
+ const SP=[[1,'海岸管理審議',/海岸|近岸海域|潮間帶/,'海岸管理法'],[1,'重要濕地保育利用審查',/濕地/,'濕地保育法'],[1,'保安林解除／森林法審查',/保安林/,'森林法'],[1,'自來水水質水量保護區審查',/水質水量保護|飲用水/,'自來水法 §11'],[1,'國家公園',/國家公園/,'國家公園法'],[1,'野生動物保護區、重要棲息環境',/野生動物/,'野生動物保育法'],[2,'文化資產審議（古蹟、歷建、考古遺址）',/古蹟|歷史建築|考古|史蹟|文化景觀|聚落/,'文化資產保存法'],[2,'禁建限建（航空、捷運、公路、鐵路、電信等）',/禁建|限建|機場|航空|捷運|鐵路|公路|電信|軍事|核子/,'各該禁建限建規定']];
+ for(const [g,n,re,b] of SP){const L=E(re);if(L.length)P(T5G[g],n,'m','計畫區涉及 '+es(L)+'；變更或開發區位涉及者須會商主管機關，計畫書應說明管制內容。',b)}
+ if(s.dists.some(d=>INDIG.includes(d)))P(T5G[2],'原住民族諮商同意','m','計畫區涉及原住民族地區；劃設或變更涉及原住民族土地者須諮商並取得部落同意。','原住民族基本法 §21');
+ P(T5G[2],'都市設計',(inp.d||inp.x)?'y':'m','主要計畫應視需要指定都市設計地區（新市區、整體開發區、更新地區、重要設施周邊等），細部計畫訂定都市設計準則。','都市計畫定期通盤檢討實施辦法 §9');
+ P(T5G[2],'交通影響評估',(inp.x||inp.d)?'m':'n',(inp.x||inp.d)?'擴大範圍或整體開發應於計畫中分析交通衝擊並檢討道路系統。':'依辦法 §5 第 7 款、§17 檢討交通運輸與道路系統。','都市計畫定期通盤檢討實施辦法 §5、§17');
+ return out}
+function planAgText(ag){const T={'內政部':['擬定：內政部（國土管理署）','主要計畫：內政部都委會審議（專案小組 → 大會），內政部核定；細部計畫：內政部擬定者由內政部核定，地方擬定者由該府核定（§23）'],
+  '直轄市政府':['擬定：直轄市政府','主要計畫：市都委會 → 內政部都委會，內政部核定；細部計畫：市都委會審議，市政府核定（§23）'],
+  '縣（市）政府':['擬定：縣（市）政府','主要計畫：縣（市）都委會 → 內政部都委會，內政部核定；細部計畫：縣（市）都委會審議，縣（市）政府核定（§23）'],
+  '鄉（鎮、市）公所':['擬定：鄉（鎮、市）公所（必要時縣政府）','主要計畫：縣都委會 → 內政部都委會，內政部核定；細部計畫：縣都委會審議，縣政府核定（§23）']}[ag];
+ if(!T)return null;const o={};for(const id of ['c101','c102','c103','c104','c105','c113'])o[id]=T;return o}
+function planRules(ids,s,inp){const R=[];const h=i=>ids.includes(i);const ag=inp.ag;const st=planStats(s);const A=(inp.A||s.area/1e4)*1e4;
+ const chain={'內政部':['內政部（國土管理署）','內政部都委會（專案小組 → 大會）','內政部','當地直轄市、縣（市）政府於核定後 30 日內發布（§21）','內政部擬定者由內政部核定；主細拆離後改由直轄市、縣（市）政府擬定者，經該管都委會審議後由該府核定實施（§23）'],
+  '直轄市政府':['直轄市政府','市都委會 → 內政部都委會','內政部','市政府於核定後 30 日內發布（§21）','市都委會審議，市政府核定實施（§23）'],
+  '縣（市）政府':['縣（市）政府','縣（市）都委會 → 內政部都委會','內政部','縣（市）政府於核定後 30 日內發布（§21）','縣（市）都委會審議，縣（市）政府核定實施（§23）'],
+  '鄉（鎮、市）公所':['鄉（鎮、市）公所','公所或縣都委會 → 內政部都委會','內政部','縣政府於核定後 30 日內發布（§21）','縣都委會審議，縣政府核定實施（§23）']}[ag]||[];
+ R.push(['擬定、審議與核定（'+ag+'擬定）',urTable(['項目','主要計畫'],[['擬定',chain[0]],['審議',chain[1]],['核定',chain[2]],['發布',chain[3]]])+urTable(['項目','細部計畫'],[['審議與核定',chain[4]]])+`<p class="small" style="margin:4px 0 0">依都市計畫法 §13、§14、§18～§21、§23；實際以計畫書及委辦契約為準。</p>`]);
+ R.push(['通盤檢討法定事項（實施辦法 114.07.22 修正）',urTable(['條','規定'],[['§2','每 3 年內或 5 年內通檢；發布實施已屆滿計畫年限或 25 年者應全面通盤檢討'],['§5','基本調查至少 7 項：國土計畫指導、自然生態與景觀資源、災害潛勢、人口、建築密度與產業及住宅供需、公設容受力、交通運輸'],['§6、§7、§8','防災（避難、滯洪、救災路線、火災延燒防止帶）；水綠網絡與逕流分擔'],['§9','視需要指定都市設計地區，細部計畫訂定都市設計事項'],['§12','全面調查老舊地區，劃定都市更新地區並研訂更新基本方針'],['§15、§16','發布實施未滿 2 年不得藉故通檢；人民申請變更彙作通檢參考，不得個案零星變更'],['§21','公園、綠地、廣場、兒童遊樂場檢討後面積不得低於檢討前（經都委會同意者除外）'],['§22','變更 ≥ 1 公頃、新市區及舊市區更新地區，應劃設 ≥ 10% 公園、體育場所、綠地、廣場或兒童遊樂場'],['§24','整體開發變更 ≥ 5 公頃，另劃設 ≥ 5% 社會福利設施用地（有例外）'],['§30','未取得之公設保留地全面檢討必要性；保留者應擬取得策略與財務計畫'],['§32、§33','住宅區依未來 25 年住宅需求；商業區依計畫人口每千人面積及占都市發展用地比例上限'],['§35','農業區舊聚落 ≥ 1 公頃、人口 ≥ 200 人且公設可行者得變更為住宅區'],['§42','整體開發地區未開發逾 50% 者，原則不得新增整體開發地區'],['§46','通檢前公告 30 日、舉辦座談會，並刊登公報、網站及報紙'],['§48、§49','計畫圖比例尺不符或逾 25 年者應重新測繪（書圖重製）']])+`<p class="small" style="margin:4px 0 0">條次依 114.07.22 修正條文整理，請以全國法規資料庫為準。</p>`]);
+ {const rows=[['公園、綠地、廣場、兒童遊樂場、體育場',fmt(st.park/1e4,1)+' 公頃，占全部計畫面積 '+fmt(st.park/A*100,1)+'%（都市計畫法 §45 ≥ 10%）'+(st.park/A<.1?' ⚠ 低於 10%；保護區、農業區占比高者常以特殊情形說明':'')],['公共設施用地合計',fmt(st.pub/1e4,1)+' 公頃（'+fmt(st.pub/A*100,1)+'%）'],['都市發展用地（不含農業、保護、風景、河川區）',fmt(st.dev/1e4,1)+' 公頃'],['商業區',fmt(st.com/1e4,1)+' 公頃，占都市發展用地 '+fmt(st.com/(st.dev||1)*100,1)+'%（§33 上限 8%～15%，依計畫層級）']];
+  if(inp.pop){const cap=commCap(inp.pop);rows.push(['依計畫人口推估商業區上限',fmt(inp.pop)+' 人 → 約 '+fmt(cap,1)+' 公頃（§33 每千人面積級距）'+(st.com/1e4>cap?' ⚠ 現況超過':'')])}
+  R.push(['計畫區概況檢核（圖資概估）',urTable(['項目','數值'],rows)+'<p class="small" style="margin:4px 0 0">分母使用 Step 2 填寫的計畫面積；分區面積為地籍套疊概估。</p>'])}
+ if(inp.f||inp.x||inp.d){const big=inp.big;R.push(['變更與整體開發應劃設公設',urTable(['項目','規定'],[['§22','變更 ≥ 1 公頃'+(big?'（本案約 '+fmt(big,1)+' 公頃）':'')+'：應劃設 ≥ 10% 公園、體育場所、綠地、廣場或兒童遊樂場'],['§24','整體開發 ≥ 5 公頃：另劃設 ≥ 5% 社會福利設施用地'],['§10','非都市發展用地（農業區、保護區等）變更為都市發展用地者，變更範圍內公設比例不得低於原計畫公設用地占都市發展用地之比例'],['§42','既有整體開發區未開發逾 50%，原則不得新增']])])}
+ if(inp.x||h('c113'))R.push(['擴大計畫範圍',urTable(['項目','規定'],[['國土計畫','擴大或新訂範圍應位於直轄市、縣（市）國土計畫劃設的城鄉發展地區第二類之三，並符合成長管理計畫'],['執行要點','依「新訂或擴大都市計畫執行要點」辦理可行性評估、財務計畫與開發方式'],['農地','納入非都市農業用地者，先徵得農業主管機關同意（農業發展條例 §10）']])]);
+ if(h('c103'))R.push(['主細拆離',urList(['主要計畫依都市計畫法 §15 載明發展原則、分區與主要公設；細部計畫依 §22 載明土管、細部公設與事業計畫','拆離後細部計畫的擬定、核定機關依委辦內容與 §23 判斷：內政部擬定者由內政部核定，地方擬定者由該府核定；拆離後細部計畫的變更與通檢可由地方辦理','跨縣市計畫拆離時，各縣市分別擬定細部計畫，土管要點與用語宜先協調一致','常與書圖重製（§48、§49）、公設專案通檢併同辦理'])]);
+ return R}
+function planFlow(ids,T,inp,s){const P=[['前置作業',[]],['公告徵求意見',[]],['規劃與草案研擬',[]],['公開展覽',[]],['審議',[]],['核定發布與後續',[]]];const add=(i,t,k,l)=>P[i][1].push([t,k,l||'y']);const t=k=>T.find(x=>x[1]==k&&x[2]!='n');
+ add(0,'基本調查及分析推計 7 項（辦法 §5）','主案');add(0,'彙整歷年人民陳情（§16）；檢視上次通檢後個案變更與發布年期（未滿 2 年不得通檢，§15）','主案');
+ add(1,'公告 30 日、舉辦座談會，刊登公報、網站及報紙（§46）','主案');
+ add(2,'研擬發展課題、策略與計畫草案；公設保留地必要性與取得策略（§30）','主案');add(2,'防災、水綠網絡、都市設計地區、更新地區檢討（§6～§9、§12）','主案');add(2,'召開公共設施協調會議（需地機關）','主案');
+ for(const id of ids){if(['c101','c102','c103','c104','c105'].includes(id))continue;const c=CASES.find(x=>x.id==id);add(2,'併同辦理：'+c.n+'（'+c.law+'）','主案')}
+ if(t('出流管制規劃書／計畫書'))add(2,'出流管制規劃書（計畫核定前取得）','連動',t('出流管制規劃書／計畫書')[2]);
+ for(const k of ['山坡地水土保持規劃／計畫','基地地質調查與地質安全評估','海岸管理審議','重要濕地保育利用審查','保安林解除／森林法審查','自來水水質水量保護區審查','國家公園','野生動物保護區、重要棲息環境','文化資產審議（古蹟、歷建、考古遺址）','禁建限建（航空、捷運、公路、鐵路、電信等）','原住民族諮商同意']){const x=t(k);if(x)add(2,k+'：會商主管機關','連動',x[2])}
+ if(ids.includes('c104'))add(2,'書圖重製：計畫圖重新測繪、新舊圖套疊與展繪，與草案一併公展（§48、§49）','主案');
+ add(3,'公開展覽 30 日並舉辦說明會；受理人民團體陳情（§19）','主案');
+ const ag=inp.ag;add(4,ag=='內政部'?'內政部都委會專案小組 → 大會':ag=='鄉（鎮、市）公所'?'公所或縣都委會 → 內政部都委會專案小組 → 大會':'地方都委會（專案小組 → 大會）→ 內政部都委會專案小組 → 大會','主案');
+ if(ids.includes('c104'))add(4,'重製疑義提都委會審議','主案');
+ add(4,'審議後變更內容超出原公展範圍者，依都委會決議補辦公開展覽','主案','m');
+ if(t('農業用地變更使用審查與回饋金'))add(4,'農業用地變更同意、回饋金','連動',t('農業用地變更使用審查與回饋金')[2]);
+ add(5,'內政部核定，直轄市、縣（市）政府 30 日內發布實施（§21）','主案');
+ if(ids.includes('c103')){add(3,'主細拆離：主要計畫與細部計畫多同步公展、審議','主案');add(5,'細部計畫核定：內政部擬定者由內政部核定，地方擬定者由該府核定（§23）','主案')}
+ if(t('環境影響評估'))add(5,'環境影響評估（細部計畫核定前完成）','連動',t('環境影響評估')[2]);
+ if(inp.d&&/區段徵收|市地重劃/.test(inp.dm))add(4,(inp.dm=='區段徵收'?'區段徵收計畫先經土地徵收審議小組審核通過':'市地重劃計畫書先經審核')+'，再報核定（內政部都委會常見附帶條件）','主案','m');
+ if(inp.d)add(5,'辦理'+(inp.dm||'整體開發')+'，完成後依計畫開發','主案');
+ add(5,'樁位測定、地籍分割','主案');
+ return P.filter(p=>p[1].length)}
+const ZLIST=['第二種住宅區','第三種住宅區','住宅區','商業區','乙種工業區','產業專用區','特定專用區','機關用地','公園用地','綠地用地','廣場用地','學校用地','道路用地','停車場用地','社會福利設施用地','社會住宅用地','甲種建築用地','乙種建築用地','丙種建築用地','丁種建築用地','特定目的事業用地','遊憩用地','鄉村區','工業區'];
+function chgFrom(s){if(s.zlist)return s.zlist.map(x=>x[0]);const L=[...s.zones,...s.nuz.flatMap(z=>s.nuu.length?s.nuu.map(u=>z+'／'+u):[z])];return [...new Set(L)].filter(Boolean)}
+function chgBox(s){const F=chgFrom(s);if(s.plan)return '';const zf=s.zf||F[0]||'';
+ return `<div class="catcard" style="margin:8px 0"><h3>變更構想</h3><div class="scope">要變更成什麼？不變更（如建照、都更、危老）可留空。填了會在 Step 2 標出建議程序，並比對同類案例。</div>
+ <div class="search" style="margin:6px 0 0"><div><label for="izf">變更前</label>${F.length>1?`<select id="izf">${F.map(z=>`<option${z==zf?' selected':''}>${esc(z)}</option>`).join('')}</select>`:`<input id="izf" value="${esc(zf)}" placeholder="例：公園用地">`}</div>
+ <div><label for="izt">變更後</label><input id="izt" list="zlist" value="${esc(s.zt||'')}" placeholder="例：機關用地"></div></div>
+ <datalist id="zlist">${ZLIST.map(z=>`<option value="${z}">`).join('')}</datalist></div>`}
+function zcls(z){z=String(z||'');if(/住宅/.test(z))return 'res';if(/商業/.test(z))return 'com';if(/工業|產業專用/.test(z))return 'ind';if(/農業區|保護區/.test(z))return 'agr';if(/風景區|河川|行水/.test(z))return 'nat';if(/公園|綠地|廣場|兒童遊樂|體育場/.test(z))return 'park';if(/用地$/.test(z))return 'pub';if(/區$/.test(z))return 'spec';return ''}
+function zValid(z){return /(區|用地)$/.test(String(z||'').trim())}
+function scaleOnly(){const v=q=>{const e=$(q);return e&&String(e.value).trim()};return !!(v('#if')||v('#ih')||v('#ifa'))}
+function recIds(s){if(!s||s.plan)return [];if(!s.zt)return scaleOnly()?['c331']:[];const zt=s.zt.trim();if(!zValid(zt))return [];const zf=(s.zf||chgFrom(s)[0]||'').trim();
+ if(zf.replace(/\s/g,'')==zt.replace(/\s/g,''))return [];
+ if(s.non&&!s.urban){if(/丁種/.test(zt)&&!/丁種/.test(zf))return ['c203'];const inp=caseInputs();const ha=(inp.area||0)/1e4,use=inp.use;const th={res:1,ind:5,rec:5,edu:10,fun:2}[use]||2;
+  const L=(/區$/.test(zt)||ha>=th)?['c201']:['c202'];if(use=='ind'&&ha>=5)L.push('c301');return L}
+ const a=zcls(zf),b=zcls(zt);
+ if(a&&a==b&&!['pub','park'].includes(a))return ['c121'];
+ if(['pub','park'].includes(a)&&['pub','park'].includes(b))return ['c111','c121'];
+ return ['c111']}
+function markRec(){const r=recIds(SITE);document.querySelectorAll('#qpick button[data-c]').forEach(b=>{if(r.includes(b.dataset.c))b.dataset.rec='1';else delete b.dataset.rec});const FR={chg:['c111','c121','c122','c112','c114'],oth:['c131','c132','c133','c134','c135'],new:['c113']};document.querySelectorAll('#qpick button[data-f1]').forEach(b=>{if((FR[b.dataset.f1]||[]).some(i=>r.includes(i)))b.dataset.rec='1';else delete b.dataset.rec});const n=$('#recn');if(!n)return;const zt=($('#qzt')||{}).value||'';
+ if(SITE&&!SITE.plan&&zt.trim()&&!zValid(zt))n.innerHTML=`無法辨識「${esc(zt)}」，請輸入以「區」或「用地」結尾的分區名稱（例：商業區、機關用地）。`;
+ else if(SITE&&!SITE.plan&&zt.trim()&&!r.length)n.innerHTML='變更前後分區相同，不需變更；如有其他需求請直接選案件類型。';
+ else n.innerHTML=r.length?(SITE.zt?`依變更方向（${esc(zfLabel(SITE))} → ${esc(SITE.zt)}）標出建議程序；未自行勾選時，結果會自動套用。`:'依填寫的開發規模，標出「一般建築開發」；未自行勾選時，結果會自動套用。'):''}
+function zfLabel(s){const L=chgFrom(s);return L.length>1?L.join('、'):(s.zf||L[0]||'—')}
+// ===== 查詢結果（五區塊）與開發構想 =====
+let RES=null,MODE='lot';
+function siteSummary(s){const kind=[s.urban&&'都市土地',s.non&&'非都市土地',s.npark&&'國家公園'].filter(Boolean).join('＋')||'未套疊分區';
+ return `<div class="sec"><div class="small">${esc(s.cname)}${esc(s.dists.join('、'))} ${esc(CUR.sec.s)}</div><h2 style="font-size:22px;margin:2px 0 8px">${s.lots.length} 筆地號</h2><dl class="kv"><dt>土地類別</dt><dd><b>${esc(kind)}</b></dd><dt>使用分區</dt><dd>${esc([...s.zones,...s.nuz].join('、')||'—')}${s.nuu.length?'｜'+esc(s.nuu.join('、')):''}</dd><dt>面積合計</dt><dd>${fmt(s.area,2)} ㎡（${fmt(s.area/1e4,3)} 公頃）${s.fa?'｜基準容積約 '+fmt(s.fa,1)+' ㎡':''}</dd></dl></div>`}
+function lotTable(){const {found,P}=CUR;let tot=0;
+ const rows=found.map((f,i)=>{if(!f.r)return `<tr><td>${esc(f.l)}</td><td colspan="4" class="small">查無此地號</td></tr>`;const r=f.r;const z=zoneOf(r);const lt=landType(z);tot+=r[1];const o=(P.o||[])[r[7]];
+  return `<tr class="row" tabindex="0" data-i="${i}"${RES&&RES.sel===i?' style="background:var(--soft)"':''}><td>${esc(r[0])}</td><td>${esc(lt.k=='非都市土地'?((z.nu&&z.nu.z)||'')+'／'+(lt.u||''):(z.main||'—'))}</td><td class="num">${fmt(r[1],2)}</td><td>${esc(OWN[r[3]]||'—')}</td><td>${esc(r[3]!=0&&o?(o[1]||o[0]||''):'')||'—'}</td></tr>`}).join('');
+ return `<div class="scroll"><table class="sum lt"><thead><tr><th>地號</th><th>分區／用地</th><th style="text-align:right">面積㎡</th><th>公私有</th><th>管理單位</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td><b>合計 ${found.filter(f=>f.r).length} 筆</b></td><td></td><td class="num"><b>${fmt(tot,2)}</b></td><td colspan="2"></td></tr></tfoot></table></div><p class="small" style="margin:4px 0">點地號看單筆詳細（土管、沿革、應免查明細）。私有土地不顯示所有權人。</p>`}
+function siteEnv(s){const pill=(x,c)=>`<span class="pill" style="background:${c}">${esc(x)}</span>`;
+ const hit=s.es.map(x=>pill(x,'light-dark(#f5e3df,#3a2120)')).join('')+(s.dists.some(d=>INDIG.includes(d))?pill('原住民族地區（須確認是否屬原住民族土地）','light-dark(#e4eaf2,#1e2838)'):'');
+ const chk=(s.esChk||[]).map(x=>pill(x,'light-dark(#f3ead4,#3a3220)')).join('');
+ return `<dl class="kv" style="margin-top:12px"><dt>涉及</dt><dd>${hit||'<span class="small">無（未落入已比對圖層）</span>'}</dd><dt>尚須確認</dt><dd>${chk||'<span class="small">無</span>'}${chk?'<br><span class="small">單一窗口列為應查，但無圖資或未比對，請向查復機關確認。</span>':''}</dd></dl><p class="small">多筆合併顯示；點「基地基礎資訊」中的地號可看單筆應免查明細。</p>`}
+function intentLine(s,ids,auto){const L=[];const zf=s.zf||chgFrom(s)[0]||'';
+ if(s.zt&&!s.plan)L.push(`<dt>變更方向</dt><dd><b>${esc(zfLabel(s))} → ${esc(s.zt)}</b>${zValid(s.zt)?'':' <span class="small" style="color:var(--warn)">（無法辨識的分區名稱）</span>'}</dd>`);
+ if(ids.length)L.push(`<dt>案件類型</dt><dd>${ids.map(i=>esc((CASES.find(c=>c.id==i)||{}).n||i)).join('、')}${auto?' <span class="small">（'+(auto===true?(s.zt?'依變更方向自動帶入':'依開發規模自動帶入'):auto)+'）</span>':''}</dd>`);
+ return L.length?`<div class="intentbox"><dl class="kv">${L.join('')}</dl></div>`:''}
+function caseAnalysis(ids){const h=caseStep3(ids);if(!h)return null;const p=h.split('<!--§-->');return {top:p[0],central:p[1]||'',local:p[2]||'',flow:p[3]||'',tpl:p[4]||''}}
+async function withSib(picks){const idx=await paIndex();for(const [c,ac] of picks.slice()){const nm=(idx.find(x=>x[0]==c&&x[1]==ac)||[])[2];if(!nm)continue;idx.filter(x=>x[0]!=c&&paBase(x[2])==paBase(nm)).forEach(x=>{if(!picks.some(q=>q[0]==x[0]&&q[1]==x[1]))picks.push([x[0],x[1]])})}return picks}
+let LASTH='';function setHash(){let h='';if(RES&&RES.mode=='plan')h=[C,$('#dist').value,'@'+$('#qplan').value,'',SEL.join(',')].join('|');else if(RES&&CUR)h=[C,$('#dist').value,CUR.sec.s,$('#lots').value.trim(),SEL.join(',')].join('|');if(!h)return;LASTH='#'+encodeURIComponent(h);try{history.replaceState(null,'',LASTH)}catch(e){location.hash=LASTH}}
+async function planOnly(ac){$('#msg').textContent='計畫區資料載入中…';let ps;try{ps=await buildPlanSite(await withSib([[C,ac]]))}catch(e){$('#msg').textContent='計畫區資料載入失敗，請重試。';return}
+ $('#msg').textContent='';SITE=ps;SEL=SEL.filter(i=>{const c=CASES.find(x=>x.id==i);return c&&caseOK(c,SITE)[0]});pruneFS(SITE);recomputeSEL();RES={mode:'plan'};drawPicker();renderIQ1();planCondVis();renderRes();loadPlans();setHash();saveRecent($('#dist').value,'@'+ac,ps.pa.map(p=>p.nm).join('＋'));$('#res').scrollIntoView({behavior:'smooth',block:'start'})}
+function renderRes(){if(!RES||!SITE)return;const s=SITE;const plan=RES.mode=='plan';const auto=!SEL.length;
+ const ids=(SEL.length?SEL:recIds(s)).filter(i=>{const c=CASES.find(x=>x.id==i);return c&&caseOK(c,s)[0]});
+ const A=ids.length?caseAnalysis(ids):null;const P=RES.parts,F=RES.first||P;
+ const box=(n,t,b)=>`<section class="rsec" id="r${n}"><h2 class="rh"><span class="no">0${n}</span>${t}</h2>${b}</section>`;
+ const it=intentLine(s,ids,auto&&recIds(s).length>0);let s1,s2;
+ if(plan){s1=planStep1(s)+it;s2=planEnv(s)}
+ else if(RES.one){s1=P.head+it+P.land+P.tg+P.hist;s2=P.env}
+
+ else{const sl=RES.sel!=null?CUR.found[RES.sel].r[0]:'';s1=siteSummary(s)+it+lotTable()+(P?`<div class="lotd"><div class="lotdh"><b>單筆詳細｜${esc(sl)} 地號</b><button type="button" class="back" id="lotx">收合 ✕</button></div>${P.head}${P.land}${P.tg}${P.hist}${P.env}</div>`:'');s2=siteEnv(s)}
+ const need=t=>`<p class="small" style="margin:12px 0 4px">${!plan&&s.zt&&!SEL.length?(zValid(s.zt)?'「希望變更為」與現況分區相同，未帶入程序；請直接選擇案件類型，即可產生':'無法辨識「希望變更為」的分區名稱；請修正名稱或直接選擇案件類型，即可產生'):plan?'展開上方「開發構想」，選擇「計畫通盤與結構檢討」的類型（一般通盤檢討、主細拆離等），即可產生':'展開上方「開發構想」，選擇案件類型或填寫希望變更的方向，即可產生'}${t}。</p>`;
+ const urOn=ids.some(i=>URB.includes(i)||['c422','c131','c135'].includes(i));const s3=(A?A.top+A.central+A.local:need('主案法源、連動審議與地方規範'))+(!plan&&RES.one&&P&&P.ur?(urOn?P.ur:'<p class="small" style="margin:12px 0 0">本基地可評估都市更新、危老重建或容積移轉；在「開發構想」選擇相關類型即可查看規定與粗估。</p>'):'')+(!plan&&F?F.links:'');
+ $('#res').innerHTML=box(1,plan?'計畫區基礎資訊':'基地基礎資訊',s1)+box(2,'環境敏感',s2)+box(3,'法令規範',s3)+box(4,'辦理流程',A?A.flow:need('辦理流程'))+box(5,'書圖範本與案例',A?A.tpl:need('書圖範本與同類案例'))+(!plan&&F?`<div class="rsec">${claudeBlock(RES.q||F.q)}</div>`:'')+'<button type="button" class="qclr qnext">清除，查下一筆</button>';
+ wireRes()}
+function wireRes(){const F=RES.parts||RES.first;const cp=$('#cp');if(cp&&F)cp.onclick=e=>{(navigator.clipboard?navigator.clipboard.writeText(RES.q||F.q):Promise.reject()).then(()=>e.target.textContent='已複製',()=>e.target.textContent='請長按上方文字複製')};
+ document.querySelectorAll('#res tr.row').forEach(tr=>{tr.onclick=async()=>{const i=+tr.dataset.i;RES.sel=i;RES.parts=await lotParts(CUR.found[i].r);renderRes();const d=$('#res .lotd');d&&d.scrollIntoView({behavior:'smooth',block:'start'})};tr.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tr.onclick()}}});
+ const x=$('#lotx');if(x)x.onclick=()=>{RES.sel=null;RES.parts=null;renderRes();$('#r1').scrollIntoView({behavior:'smooth'})}}
+async function buildResult(){const {found}=CUR;const ok=found.filter(f=>f.r);
+ SITE=siteFromCur(null);SITE.zt=$('#qzt').value.trim();
+ {const m={};for(const f of ok){const z=zoneOf(f.r);const lt=landType(z);const lab=lt.k=='非都市土地'?((z.nu&&z.nu.z)||'')+'／'+(lt.u||''):(z.main||'');if(lab)m[lab]=(m[lab]||0)+f.r[1]}SITE.zlist=Object.entries(m).sort((a,b)=>b[1]-a[1]);SITE.zf=(SITE.zlist[0]||[''])[0]}
+ const one=found.length==1;const first=await lotParts(ok[0].r);
+ RES={mode:'lot',one,first,parts:one?first:null,sel:null};
+ {const al=ok.map(f=>f.r[0]);RES.q=al.length>1?first.q.replace(ok[0].r[0]+'地號',al.join('、')+'地號（共 '+al.length+' 筆）'):first.q}
+ pruneFS(SITE);recomputeSEL();SEL=SEL.filter(i=>{const c=CASES.find(x=>x.id==i);return c&&caseOK(c,SITE)[0]});
+ drawPicker();renderIQ1();renderRes();loadPlans();$('#res').scrollIntoView({behavior:'smooth',block:'start'})}
+function planStub(){return $('#qplan')&&$('#qplan').value?{plan:true,urban:true,non:false,zones:[],nuz:[],nuu:[],es:[],dists:[],pa:[]}:null}
+function applyPlanMode(){const pm=!!$('#qplan').value;$('#sec').disabled=pm;$('#lots').disabled=pm;$('#ilot').hidden=pm;
+ if(RES&&((RES.mode=='plan')!==pm||pm)){RES=null;SITE=null;$('#res').innerHTML=''}
+ const st=SITE||planStub();pruneFS(st);recomputeSEL();SEL=SEL.filter(i=>{const c=CASES.find(x=>x.id==i);return c&&caseOK(c,st)[0]});drawPicker();renderIQ1();planCondVis();qVis()}
+function planCondVis(){$('#iplan').hidden=!($('#qplan').value&&SEL.some(i=>PLANONLY.includes(i)||i=='c113'))}
+function drawPicker(){$('#qpick').innerHTML=caseStep2();markRec();if($('#iqh'))qVis()}
+document.addEventListener('toggle',e=>{if(e.target.closest&&e.target.closest('#qpick,#res'))packGrps()},true);
+function syncPick(){document.querySelectorAll('#qpick button[data-f1]').forEach(x=>x.setAttribute('aria-pressed',fsOn(x.dataset.f1)));document.querySelectorAll('#qpick details.catd').forEach(d=>{const n=[...d.querySelectorAll('button[data-c]')].filter(b=>SEL.includes(b.dataset.c)).length+[...d.querySelectorAll('button[data-f1]')].filter(b=>fsOn(b.dataset.f1)).length;const h=d.querySelector('h3');let t=h.querySelector('.tag');if(n){if(!t){t=document.createElement('span');t.className='tag';t.style.color='var(--acc)';h.appendChild(t)}t.textContent='已選 '+n}else if(t)t.remove()});document.querySelectorAll('#qpick button[data-c]').forEach(x=>x.setAttribute('aria-pressed',SEL.includes(x.dataset.c)));const sc=$('#selc');if(sc)sc.textContent=selCount();planCondVis();qVis();if(RES){renderRes();setHash()}}
+const QSPEC=[[/^c113$/,['area:範圍面積（㎡）']],[/^c1(1[1-24]|2[12])$/,['area:變更面積（㎡）','use:變更後主要用途']],[/^c20[1-3]$/,['area:開發面積（㎡）','use:興辦事業用途']],[/^c3(0\d|1\d|2\d)$/,['area:開發面積（㎡）','use:主要用途']],[/^c331$/,['area:基地面積（㎡）','use:建築用途','fl','h','fa']],[/^c4(0\d|1\d|21)$/,['area:更新單元面積（㎡）','use:更新後主要用途','fl','h','fa']],[/^c422$/,['area:基地面積（㎡）','use:重建後用途','fl','h','fa']],[/^c132$/,['mu:擬申請的多目標使用項目']],[/^c133$/,['mu:擬申請的設施項目']]];
+function qVis(){const pm=!!($('#qplan')&&$('#qplan').value);$('#ihint').hidden=pm;const ids=SEL.length?SEL:recIds(SITE);const need={};
+ for(const id of ids)for(const [re,F] of QSPEC)if(re.test(id))for(const f of F){const [k,l]=f.split(':');if(!(k in need))need[k]=l||''}
+ document.querySelectorAll('#ilot [data-f]').forEach(w=>{const k=w.dataset.f;w.hidden=!(k in need);if(need[k]){const sp=w.querySelector('label span');if(sp)sp.textContent=need[k]}});
+ const any=Object.keys(need).length||($('#iq1')&&$('#iq1').innerHTML.trim());$('#iqh').hidden=pm;$('#iqn').hidden=pm||!!any;$('#iqn').textContent=ids.length?'所選類型不需額外資訊，結果依基地條件判斷。':'先選案件類型，這裡會出現該類型需要回答的問題。'}
+function clearQuery(){RES=null;SITE=null;CUR=null;SEL=[];FS=newFS();$('#res').innerHTML='';$('#msg').textContent='';$('#lots').value='';$('#qplan').value='';
+ for(const id of ['qzt','ia','if','ih','ifa','imu','pa_a','pa_p','pa_xa','pa_fa','pa_da'])if($('#'+id))$('#'+id).value='';
+ for(const id of ['pa_x','pa_f','pa_d'])if($('#'+id))$('#'+id).checked=false;for(const id of ['pa_g','pa_dm'])if($('#'+id))$('#'+id).value='';if($('#iu'))$('#iu').selectedIndex=0;
+ $('#intent').open=false;applyPlanMode();drawPicker();renderIQ1();qVis();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#lots').focus({preventScroll:true}),300)}
+function initIntent(){$('#iu').innerHTML=USES.map(u=>`<option value="${u[0]}">${u[1]}</option>`).join('');$('#zlist').innerHTML=ZLIST.map(z=>`<option value="${z}">`).join('');drawPicker();
+ $('#qpick').onclick=e=>{const f=e.target.closest('button[data-f1]');if(f){f1Click(f.dataset.f1);return}if(e.target.closest('#selclr')){SEL=[];FS=newFS();renderIQ1();$('#qzt').value='';if(SITE&&!SITE.plan)SITE.zt='';markRec();syncPick();return}const b=e.target.closest('button[data-c]');if(!b)return;const id=b.dataset.c;SEL=SEL.includes(id)?SEL.filter(x=>x!=id):[...SEL,id];syncPick()};
+ $('#intent').addEventListener('input',e=>{if(e.target.id=='qzt'&&SITE&&!SITE.plan)SITE.zt=e.target.value.trim();markRec();if(e.target.id=='qzt'&&FS.chg){recomputeSEL();renderIQ1();syncPick();return}if(e.target.id=='qzt')qVis();if(RES)renderRes()});
+ $('#qgo').onclick=()=>run();
+ $('#qclr').onclick=clearQuery;
+ $('#iq1').onclick=iq1Click;
+ document.addEventListener('click',e=>{if(e.target.closest('#res .qnext'))clearQuery()});
+ $('#qplan').addEventListener('change',applyPlanMode);
+ document.addEventListener('click',e=>{const b=e.target.closest('#res [data-sel]');if(!b)return;SEL=b.dataset.sel.split(',');FS=fsFromIds(SEL);$('#intent').open=true;drawPicker();renderIQ1();syncPick();setTimeout(()=>{const r=$('#r3');r&&r.scrollIntoView({behavior:'smooth'})},60)});
+ if(/^#(ur|case)/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+const ENC={salt:'X+DDjTH0XAb2XlM7iiZumw==',it:600000,chk:'P+YaAihEHt9ipSqvVTsJ4HRREueTFjg+9EaVvZNF6PCvc1tT'};let GKEY=null;
+const b64u8=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u};
+async function gateDec(b){if(!GKEY)throw new Error('locked');const iv=b.slice(0,12),ct=b.slice(12);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},GKEY,ct))}
+async function gateCheck(k){try{const b=b64u8(ENC.chk);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));return new TextDecoder().decode(p)=='urban-ok'}catch(e){return false}}
+async function gateDerive(code){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64u8(ENC.salt),iterations:ENC.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt'])}
+async function gateStart(){const g=document.getElementById('gate');let raw=null;try{raw=localStorage.getItem('upl-key')}catch(e){}
+ if(raw){try{const k=await crypto.subtle.importKey('raw',b64u8(raw),{name:'AES-GCM'},false,['decrypt']);if(await gateCheck(k)){GKEY=k;g.hidden=true;boot();return}}catch(e){}try{localStorage.removeItem('upl-key')}catch(e){}}
+ g.hidden=false;const inp=document.getElementById('gcode'),btn=document.getElementById('gbtn'),msg=document.getElementById('gmsg');setTimeout(()=>inp.focus(),50);
+ const go=async()=>{const v=inp.value.trim();if(!v){msg.textContent='請輸入驗證碼。';return}btn.disabled=true;btn.textContent='驗證中…';msg.textContent='';
+  try{const k=await gateDerive(v);if(await gateCheck(k)){GKEY=k;if(document.getElementById('gkeep').checked){try{const ex=new Uint8Array(await crypto.subtle.exportKey('raw',k));localStorage.setItem('upl-key',btoa(String.fromCharCode(...ex)))}catch(e){}}g.hidden=true;boot();return}msg.textContent='驗證碼不正確。'}catch(e){msg.textContent='此瀏覽器不支援驗證，請改用新版 Chrome、Safari 或 Edge。'}
+  btn.disabled=false;btn.textContent='進入'};
+ btn.onclick=go;inp.onkeydown=e=>{if(e.key=='Enter')go()}}
+function gateLock(){try{localStorage.removeItem('upl-key')}catch(e){}location.reload()}
+
+gateStart();
+}</script>
+</body>
+</html>
