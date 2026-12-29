@@ -214,3 +214,23 @@ main{max-width:1480px;margin:0 auto;padding:0 16px 40px}
 .intro-b ol{margin:0;padding-left:24px}.intro-b ol li{margin:0 0 8px;font-size:16px;line-height:1.75}
 .intro-b .tbl td:first-child{white-space:nowrap;padding-right:16px}
 .intro-act{display:flex;justify-content:flex-end;margin-top:24px}
+
+/* 本站配色：灰綠（莫蘭迪，淺底）。只改寫 site.css 的色彩變數；地圖分區顏色不受影響。 */
+:root{
+  --paper:#EDF0EA;--surface:#FFFFFF;--ink:#2E3133;--muted:#505355;
+  --line:#BFC9BB;--field:#7C8A7C;--selected:#D5DCD1;--accent:#55645A;
+  --side:#D5DCD1;--head:#A7B3A5;--point:#DCCFB4;
+}
+/* ── 色塊分區 ── */
+.site-hd{background:var(--head);border-bottom-color:var(--head)}
+#qside{background:var(--side);padding:16px}
+#qside .btn-text,#qside details>summary,#qside a{color:var(--ink)}
+.sum th,.tbl th{background:var(--head);color:var(--ink)}
+.sum td,.kpis div{background:var(--surface);padding-left:8px}
+.pill{background:var(--point);border-color:var(--point);color:var(--ink)}
+.grp .opt[aria-pressed=true],.qchip[aria-pressed=true],.cpick button[aria-pressed=true],.chk:has(input:checked){background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.grp .opt[data-rec]::after{background:var(--point);color:var(--ink)}
+.tabs button[aria-selected=true]{border-bottom-color:var(--accent)}
+.rh{border-left:4px solid var(--head);padding:0 0 0 8px;margin-bottom:16px}
+@media (max-width:1099px){#qside{margin:0 -16px}}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
