@@ -52,6 +52,8 @@ table{font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
 /* 頁首右側的「教學」：按了才開始，不自動播放 */
 .site-hd .hd-help{height:var(--ctl-h);margin:0 0 0 auto;padding:0 12px;border:0;border-radius:var(--radius);background:none;color:var(--ink);font-size:15px;font-weight:400;text-decoration:none;cursor:pointer;white-space:nowrap}
 .site-hd .hd-help:hover{text-decoration:underline;text-underline-offset:4px}
+.site-hd a.hd-help{display:inline-flex;align-items:center}
+.site-hd .hd-help+.hd-help{margin-left:-16px}
 
 /* ── 按鈕 ── */
 .btn{display:inline-flex;align-items:center;justify-content:center;height:var(--ctl-h);padding:0 var(--sp-2);border:1px solid var(--field);border-radius:var(--radius);background:var(--surface);color:var(--ink);font-size:15px;font-weight:400;text-decoration:none;cursor:pointer;white-space:nowrap}
