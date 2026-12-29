@@ -188,7 +188,6 @@ function introOpen(){const d=$('#intro');if(d&&!d.open){try{d.showModal()}catch(
 function introClose(){const d=$('#intro');if(d){try{d.close()}catch(e){d.removeAttribute('open')}}try{localStorage.setItem('upl-intro','1')}catch(e){}}
 $('#ibtn').onclick=introOpen;$('#intro-x').onclick=introClose;$('#intro-c').onclick=introClose;$('#intro').addEventListener('close',()=>{try{localStorage.setItem('upl-intro','1')}catch(e){}});
 $('#intro').addEventListener('click',e=>{if(e.target.id=='intro')introClose()});
-function introFirst(){let seen=null;try{seen=localStorage.getItem('upl-intro')}catch(e){seen='1'}if(!seen&&!location.hash)introOpen()}
 async function boot(){
  let c='tp';try{c=localStorage.getItem('tpq-city')||'tp'}catch(e){}
  const p=parseHash();if(p)c=p[0];else if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
