@@ -234,3 +234,8 @@ main{max-width:1480px;margin:0 auto;padding:0 16px 40px}
 .rh{border-left:4px solid var(--head);padding:0 0 0 8px;margin-bottom:16px}
 @media (max-width:1099px){#qside{margin:0 -16px}}
 input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+
+/* 滿版靠左 */
+main{max-width:none;margin:0}
+@media (min-width:768px){main{padding:0 24px 40px}}
+@media (min-width:768px) and (max-width:1099px){#qside{margin:0 -24px;padding:16px 24px}}
