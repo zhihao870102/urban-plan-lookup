@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>都市計畫書圖查詢</title>
+<title>基地查詢</title>
 <meta name="claude:search" content="都市計畫基礎資料查詢工具，涵蓋全臺 22 縣市，另有案件分類：依基地條件判斷主案程序與環評、水保、出流管制等連動審議，都更、危老案件並列出六都容積獎勵、劃定更新單元、容積移轉與範本書表。選擇縣市、行政區，從下拉清單選地段、輸入一筆或多筆地號，即可查看使用分區、建蔽率與容積率、土管規範、國土功能分區草案、涉及的歷次都市計畫案與環境敏感地區應查項目，手機也能用。白底簡潔的單頁查詢介面。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
 <body>
 <div id="gate" hidden style="position:fixed;inset:0;z-index:999;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:16px">
 <div style="width:100%;max-width:360px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:24px 0">
-<p class="site-name" style="margin:0">都市計畫書圖查詢</p>
+<p class="site-name" style="margin:0">基地查詢</p>
 <p class="t-desc" style="margin:8px 0 16px;color:var(--muted)">請輸入驗證碼。</p>
 <div class="fld"><label for="gcode">驗證碼</label><input id="gcode" class="inp" type="password" inputmode="text" autocomplete="current-password"></div>
 <label style="display:flex;gap:8px;align-items:center;min-height:44px;margin:8px 0;color:var(--muted)"><input type="checkbox" id="gkeep" checked style="width:16px;height:16px;margin:0">記住這台裝置</label>
@@ -24,10 +24,10 @@
 <p id="gmsg" role="alert" style="margin:8px 0 0;min-height:1.5em"></p>
 </div></div>
 
-<header class="site-hd"><div class="site-hd-in"><a class="site-name" href="./">都市計畫書圖查詢</a></div></header>
+<header class="site-hd"><div class="site-hd-in"><a class="site-name" href="./">基地查詢</a></div></header>
 <main>
 
-<div class="page-hd"><h1 class="t-page">基地查詢</h1><p class="t-desc">輸入地號或選擇都市計畫區，整理分區、環境敏感、法令、辦理流程與案例。<button type="button" class="btn-text" id="ibtn" aria-haspopup="dialog">使用說明</button></p></div>
+<div class="page-hd"><h1 class="t-page">都市計畫書圖查詢</h1><p class="t-desc">輸入地號或選擇都市計畫區，整理分區、環境敏感、法令、辦理流程與案例。<button type="button" class="btn-text" id="ibtn" aria-haspopup="dialog">使用說明</button></p></div>
 <dialog id="intro" class="dlg" aria-labelledby="intro-t"><div class="intro-b">
 <div class="intro-h"><h2 id="intro-t" class="t-item">使用說明</h2><button type="button" class="btn" id="intro-c">關閉</button></div>
 <p class="t-desc">輸入地號或選擇都市計畫區，整理基地的分區與土管、環境敏感、適用法令、辦理流程及相關案例，供案件前期評估使用。資料涵蓋全台 22 縣市。</p>
