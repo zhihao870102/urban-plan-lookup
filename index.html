@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="site.css?v=3">
 <link rel="stylesheet" href="urban.css?v=3">
 <link rel="icon" href="icon.svg?v=2">
+<script async src="https://zhihao870102.github.io/count.js"></script>
 </head>
 <body>
 <div id="gate" hidden style="position:fixed;inset:0;z-index:999;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:16px">
@@ -224,7 +225,7 @@ async function run(){setState('busy','查詢中','正在讀取地籍與分區資
  try{await runCore()}catch(e){$('#res').innerHTML='';setState('error','資料讀取失敗','無法下載資料檔，請確認網路連線後再按一次「查詢基地」。');return}
  const m=$('#msg').textContent.trim(),has=$('#res').children.length>0;
  if(!has){m?setState('error','無法查詢',m):stateEmpty();return}
- setState('done','查詢完成',m)}
+ window.countUse?.('基地查詢：查詢');setState('done','查詢完成',m)}
 async function runCore(){
  $('#msg').textContent='';$('#res').innerHTML='';RES=null;
  const pv=$('#qplan').value;if(pv)return planOnly(pv);
